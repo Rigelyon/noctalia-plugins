@@ -133,3 +133,16 @@ icon = "radar"
 description = "Real-time multi-target network radar & gaming latency diagnostics with Wi-Fi physical link health."
 plugin_api = 28
 tags = ["utility", "network", "gaming", "indicator", "bar", "panel", "system"]
+
+[[plugin]]
+id = "rigelyon/ticktalia"
+name = "Ticktalia"
+version = "1.0.0"
+updated_at = 1795800648
+added_at = 1795800648
+author = "rigelyon"
+license = "MIT"
+icon = "checkbox"
+description = "TickTick task reminders, desktop notifications with quick-complete actions, bar counter, and task list panel."
+plugin_api = 56
+tags = ["productivity", "utility", "bar", "panel", "service"]
