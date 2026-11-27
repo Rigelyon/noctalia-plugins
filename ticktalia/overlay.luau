@@ -11,7 +11,6 @@ local lastRevision = -1
 local durationMs = 12000
 local remainingMs = 12000
 local hoverCount = 0
-local elapsedSinceRenderMs = 0
 local commandSeq = 0
 
 local function tr(key, subst)
@@ -362,7 +361,6 @@ local function applyOverlayState(val)
     durationMs = dur
     remainingMs = dur
     hoverCount = 0
-    elapsedSinceRenderMs = 0
   else
     durationMs = dur
   end
@@ -388,7 +386,6 @@ function onFrameTick(deltaMs)
   end
 
   remainingMs = math.max(0, remainingMs - dt)
-  elapsedSinceRenderMs = elapsedSinceRenderMs + dt
 
   if remainingMs <= 0 then
     layer.setNeedsFrameTick(false)
@@ -399,10 +396,7 @@ function onFrameTick(deltaMs)
     return
   end
 
-  if elapsedSinceRenderMs >= 100 then
-    elapsedSinceRenderMs = 0
-    renderNow()
-  end
+  renderNow()
 end
 
 noctalia.state.watch(OVERLAY_KEY, applyOverlayState)
