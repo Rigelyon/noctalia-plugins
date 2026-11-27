@@ -19,6 +19,10 @@
     "notify_overdue_on_startup": {
       "label": "Notifikasi task terlewat saat mulai",
       "description": "Kirim notifikasi desktop untuk task yang sudah lewat jatuh tempo saat service baru menyala."
+    },
+    "show_count_in_bar": {
+      "label": "Tampilkan jumlah task di bar",
+      "description": "Tampilkan angka jumlah task terlewat & hari ini di samping ikon bar. Matikan agar bar lebih ringkas (ikon saja)."
     }
   },
   "notify": {
@@ -53,9 +57,14 @@
     "refresh_tooltip": "Sinkronkan dengan TickTick sekarang",
     "settings_tooltip": "Buka pengaturan Ticktalia",
     "filter_all": "Semua",
+    "filter_focus": "7 Hari",
     "filter_overdue": "Terlewat",
     "filter_today": "Hari Ini",
     "filter_upcoming": "Mendatang",
+    "all_projects": "Semua Project",
+    "showing_count": "{shown} dari {total} task",
+    "note_label": "Catatan",
+    "subtasks_label": "Checklist",
     "section_overdue": "TERLEWAT",
     "section_today": "HARI INI",
     "section_upcoming": "MENDATANG",

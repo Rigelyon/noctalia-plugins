@@ -44,6 +44,18 @@ function M.classifyTask(task, nowSec, todayYmd, localYmdFn)
   end
 end
 
+function M.isWithinFocusWindow(task, nowSec, days, todayYmd, localYmdFn)
+  local bucket = M.classifyTask(task, nowSec, todayYmd, localYmdFn)
+  if bucket == "overdue" or bucket == "today" then
+    return true
+  end
+  if bucket == "upcoming" and task and task.anchorTs then
+    local horizonSec = (days or 7) * 86400
+    return task.anchorTs <= (nowSec + horizonSec)
+  end
+  return false
+end
+
 function M.sortTasks(tasks, nowSec, todayYmd, localYmdFn)
   local list = {}
   for _, t in ipairs(tasks or {}) do

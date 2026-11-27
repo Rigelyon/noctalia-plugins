@@ -1,5 +1,5 @@
 --!nonstrict
--- widget.luau — Noctalia bar widget mirroring ticktalia.state.
+-- widget.luau — Noctalia bar widget mirroring ticktalia.state with optional count display.
 
 local STATE_KEY = "ticktalia.state"
 local COMMAND_KEY = "ticktalia.command"
@@ -36,6 +36,16 @@ local function statusLabel(status)
   else
     return tr("widget.status_unconfigured")
   end
+end
+
+local function shouldShowCount(st)
+  if noctalia and noctalia.getConfig then
+    local cfgVal = noctalia.getConfig("show_count_in_bar")
+    if cfgVal ~= nil then
+      return cfgVal == true
+    end
+  end
+  return st.showCountInBar == true
 end
 
 local function renderWidget(state)
@@ -75,26 +85,32 @@ local function renderWidget(state)
     accentColor = "primary"
   end
 
+  local showCount = shouldShowCount(st)
   local isVertical = barWidget.isVertical and barWidget.isVertical()
   local containerFn = isVertical and ui.column or ui.row
 
-  barWidget.render(containerFn({
-    gap = isVertical and 2 or 5,
-    align = "center",
-    justify = "center",
-  }, {
+  local children = {
     ui.glyph({
       name = glyphName,
-      size = 15,
+      size = showCount and 15 or 16,
       color = accentColor,
     }),
-    ui.label({
+  }
+
+  if showCount then
+    table.insert(children, ui.label({
       text = badgeText,
       fontSize = 12,
       fontWeight = (overdue > 0 or today > 0 or status == "auth_error") and "bold" or "medium",
       color = accentColor,
-    }),
-  }))
+    }))
+  end
+
+  barWidget.render(containerFn({
+    gap = showCount and (isVertical and 2 or 5) or 0,
+    align = "center",
+    justify = "center",
+  }, children))
 
   if barWidget.setTooltip then
     local lastSync = st.lastSyncDisplay or tr("widget.never")

@@ -141,6 +141,27 @@ print(tostring(pruned["old:1"]), tostring(pruned["keep:2"] ~= nil), tostring(cha
         out = run_luajit_scheduler(lua_code)
         self.assertEqual(out, "nil\ttrue\ttrue")
 
+    def test_focus_window_includes_overdue_today_and_7_days(self):
+        wib = timezone(timedelta(hours=7))
+        now_sec = int(datetime(2026, 11, 28, 12, 0, 0, tzinfo=wib).timestamp())
+        lua_code = f"""
+local nowSec = {now_sec}
+local localYmd = function(ts) return os.date("!%Y-%m-%d", ts + 7 * 3600) end
+local todayYmd = localYmd(nowSec)
+local overdue = parser.normalizeTask({{ id = "1", title = "A", dueDate = "2026-11-27T10:00:00+0700" }})
+local within3d = parser.normalizeTask({{ id = "2", title = "B", dueDate = "2026-12-01T10:00:00+0700" }})
+local beyond10d = parser.normalizeTask({{ id = "3", title = "C", dueDate = "2026-12-10T10:00:00+0700" }})
+local nodate = parser.normalizeTask({{ id = "4", title = "D" }})
+print(
+    tostring(scheduler.isWithinFocusWindow(overdue, nowSec, 7, todayYmd, localYmd)),
+    tostring(scheduler.isWithinFocusWindow(within3d, nowSec, 7, todayYmd, localYmd)),
+    tostring(scheduler.isWithinFocusWindow(beyond10d, nowSec, 7, todayYmd, localYmd)),
+    tostring(scheduler.isWithinFocusWindow(nodate, nowSec, 7, todayYmd, localYmd))
+)
+"""
+        out = run_luajit_scheduler(lua_code)
+        self.assertEqual(out, "true\ttrue\tfalse\tfalse")
+
 
 if __name__ == "__main__":
     unittest.main()

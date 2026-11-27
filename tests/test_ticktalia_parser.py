@@ -144,6 +144,27 @@ print(#tr4)
 
         self.assertEqual(out_lines[3], "0")
 
+    def test_normalize_task_extracts_tags_subtasks_and_valid_color(self):
+        lua_code = """
+local t = parser.normalizeTask({
+    id = "t5",
+    projectId = "p2",
+    title = "Release",
+    tags = { "linux", "work" },
+    items = {
+        { id = "s1", title = "Tests", status = 1 },
+        { id = "s2", title = "Docs", status = 0 },
+    },
+    status = 0,
+}, { name = "Dev", color = "#0d9488" })
+print(#t.tags, t.tags[1], t.subtaskDone, t.subtaskTotal, t.projectColor)
+local bad = parser.normalizeTask({ id = "t6", title = "X" }, { color = "invalid" })
+print(bad.projectColor == "" and "empty" or bad.projectColor)
+"""
+        lines = run_luajit_parser(lua_code).splitlines()
+        self.assertEqual(lines[0], "2\tlinux\t1\t2\t#0d9488")
+        self.assertEqual(lines[1], "empty")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -47,6 +47,7 @@ local function loadConfig()
     includeInbox = noctalia.getConfig("include_inbox") ~= false,
     inboxProjectId = noctalia.string.trim(tostring(noctalia.getConfig("inbox_project_id") or "")),
     notifyOverdueOnStartup = noctalia.getConfig("notify_overdue_on_startup") == true,
+    showCountInBar = noctalia.getConfig("show_count_in_bar") == true,
   }
 end
 
@@ -169,6 +170,7 @@ local function publishState()
   local sorted = scheduler.sortTasks(activeTasks, nowSec, todayYmd, localYmd)
 
   local counts = {
+    focus = 0,
     overdue = 0,
     today = 0,
     upcoming = 0,
@@ -176,39 +178,84 @@ local function publishState()
     total = #sorted,
   }
 
+  local projectMap = {}
   local uiTasks = {}
   for _, t in ipairs(sorted) do
     counts[t.bucket] = (counts[t.bucket] or 0) + 1
+    local inFocus = scheduler.isWithinFocusWindow(t, nowSec, 7, todayYmd, localYmd)
+    if inFocus then
+      counts.focus = counts.focus + 1
+    end
+
+    local pid = tostring(t.projectId or "inbox")
+    local pname = tostring(t.projectName or "Inbox")
+    if not projectMap[pid] then
+      projectMap[pid] = {
+        id = pid,
+        name = pname,
+        color = t.projectColor or "",
+        count = 0,
+      }
+    end
+    projectMap[pid].count = projectMap[pid].count + 1
+
+    local fullNote = ""
     local notePreview = ""
     if type(t.note) == "string" and t.note ~= "" then
+      fullNote = noctalia.string.trim(t.note)
+      if #fullNote > 800 then
+        fullNote = string.sub(fullNote, 1, 797) .. "..."
+      end
       notePreview = noctalia.string.trim(string.gsub(t.note, "%s+", " "))
-      if #notePreview > 90 then
-        notePreview = string.sub(notePreview, 1, 87) .. "..."
+      if #notePreview > 95 then
+        notePreview = string.sub(notePreview, 1, 92) .. "..."
       end
     end
+
     table.insert(uiTasks, {
       id = t.id,
-      projectId = t.projectId,
-      projectName = t.projectName,
-      projectColor = t.projectColor,
+      projectId = pid,
+      projectName = pname,
+      projectColor = t.projectColor or "",
       title = t.title,
-      note = notePreview,
+      note = fullNote,
+      notePreview = notePreview,
       dueTs = t.anchorTs,
       dueDisplay = formatDueDisplay(t, todayYmd),
       isAllDay = t.isAllDay,
       hasReminders = type(t.reminders) == "table" and #t.reminders > 0,
+      tags = t.tags or {},
+      items = t.items or {},
+      subtaskDone = t.subtaskDone or 0,
+      subtaskTotal = t.subtaskTotal or 0,
       priority = t.priority,
       bucket = t.bucket,
+      inFocus = inFocus,
     })
   end
 
+  local projects = {}
+  for _, p in pairs(projectMap) do
+    table.insert(projects, p)
+  end
+  table.sort(projects, function(a, b)
+    local aInbox = string.lower(a.name) == "inbox"
+    local bInbox = string.lower(b.name) == "inbox"
+    if aInbox ~= bInbox then
+      return aInbox
+    end
+    return string.lower(a.name) < string.lower(b.name)
+  end)
+
   noctalia.state.set(STATE_KEY, {
     status = currentStatus,
+    showCountInBar = cfg.showCountInBar,
     lastSyncAt = lastSyncAt,
     lastSyncDisplay = lastSyncAt and noctalia.formatTime("%H:%M", lastSyncAt) or nil,
     errorMessage = currentErrorMessage,
     inboxWarning = currentInboxWarning,
     counts = counts,
+    projects = projects,
     tasks = uiTasks,
   })
 end

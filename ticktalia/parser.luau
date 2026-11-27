@@ -196,11 +196,43 @@ function M.normalizeTask(rawTask, projectMeta)
   local startTs = M.parseIso8601(task.startDate)
   local anchorTs = dueTs or startTs
 
+  local tags = {}
+  if type(task.tags) == "table" then
+    for _, tag in ipairs(task.tags) do
+      if type(tag) == "string" and tag ~= "" then
+        table.insert(tags, tag)
+      end
+    end
+  end
+
+  local items = {}
+  local subtaskDone = 0
+  local subtaskTotal = 0
+  if type(task.items) == "table" then
+    for _, item in ipairs(task.items) do
+      if type(item) == "table" and type(item.title) == "string" and item.title ~= "" then
+        local completed = (tonumber(item.status) or 0) ~= 0
+        subtaskTotal = subtaskTotal + 1
+        if completed then
+          subtaskDone = subtaskDone + 1
+        end
+        table.insert(items, {
+          id = tostring(item.id or subtaskTotal),
+          title = item.title,
+          completed = completed,
+        })
+      end
+    end
+  end
+
+  local rawColor = tostring(proj.color or "")
+  local projectColor = string.match(rawColor, "^#%x%x%x%x%x%x$") and rawColor or ""
+
   return {
     id = tostring(task.id or ""),
     projectId = tostring(task.projectId or proj.id or "inbox"),
     projectName = tostring(proj.name or "Inbox"),
-    projectColor = tostring(proj.color or ""),
+    projectColor = projectColor,
     title = tostring(task.title or ""),
     note = note,
     startDate = task.startDate,
@@ -211,6 +243,10 @@ function M.normalizeTask(rawTask, projectMeta)
     isAllDay = isAllDay,
     timeZone = type(task.timeZone) == "string" and task.timeZone or "",
     reminders = reminders,
+    tags = tags,
+    items = items,
+    subtaskDone = subtaskDone,
+    subtaskTotal = subtaskTotal,
     priority = tonumber(task.priority) or 0,
     status = tonumber(task.status) or 0,
   }

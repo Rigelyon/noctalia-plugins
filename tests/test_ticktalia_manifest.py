@@ -51,6 +51,8 @@ class TestTicktaliaManifest(unittest.TestCase):
         self.assertEqual(len(manifest.get("panel", [])), 1)
         self.assertEqual(manifest["panel"][0]["id"], "panel")
         self.assertEqual(manifest["panel"][0]["entry"], "panel.luau")
+        self.assertEqual(manifest["panel"][0]["width"], 520)
+        self.assertEqual(manifest["panel"][0]["height"], 660)
 
         settings = {s["key"]: s for s in manifest.get("setting", [])}
         self.assertEqual(settings["api_token"]["type"], "string")
@@ -62,6 +64,8 @@ class TestTicktaliaManifest(unittest.TestCase):
         self.assertEqual(settings["inbox_project_id"]["type"], "string")
         self.assertEqual(settings["notify_overdue_on_startup"]["type"], "bool")
         self.assertFalse(settings["notify_overdue_on_startup"]["default"])
+        self.assertEqual(settings["show_count_in_bar"]["type"], "bool")
+        self.assertFalse(settings["show_count_in_bar"]["default"])
 
         for setting in manifest.get("setting", []):
             for key_field in ("label_key", "description_key"):

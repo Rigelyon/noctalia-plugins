@@ -19,6 +19,10 @@
     "notify_overdue_on_startup": {
       "label": "Notify overdue tasks on startup",
       "description": "Send desktop notifications for already-overdue tasks when the service starts."
+    },
+    "show_count_in_bar": {
+      "label": "Show task count in bar",
+      "description": "Display the overdue and today task count next to the bar icon. Disable for a compact icon-only bar widget."
     }
   },
   "notify": {
@@ -53,9 +57,14 @@
     "refresh_tooltip": "Sync with TickTick now",
     "settings_tooltip": "Open Ticktalia settings",
     "filter_all": "All",
+    "filter_focus": "7 Days",
     "filter_overdue": "Overdue",
     "filter_today": "Today",
     "filter_upcoming": "Upcoming",
+    "all_projects": "All Projects",
+    "showing_count": "{shown} of {total} tasks",
+    "note_label": "Notes",
+    "subtasks_label": "Checklist",
     "section_overdue": "OVERDUE",
     "section_today": "TODAY",
     "section_upcoming": "UPCOMING",

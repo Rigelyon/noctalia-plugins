@@ -30,6 +30,7 @@ noctalia msg panel-toggle rigelyon/ticktalia:panel
 | `include_inbox` | `bool` | `true` | Fetch active tasks from Inbox in addition to open projects. |
 | `inbox_project_id` | `string` | `""` | Optional fallback project ID when `/open/v1/project/inbox/data` is unavailable. |
 | `notify_overdue_on_startup` | `bool` | `false` | Notify already-overdue task triggers when the service starts. |
+| `show_count_in_bar` | `bool` | `false` | Display the combined overdue and today task count next to the bar icon. |
 
 ## IPC
 
