@@ -1,0 +1,67 @@
+id = "rigelyon/ticktalia"
+name = "Ticktalia"
+version = "1.0.0"
+plugin_api = 56
+author = "rigelyon"
+license = "MIT"
+dependencies = []
+tags = ["productivity", "utility", "bar", "panel", "service"]
+icon = "checkbox"
+description = "TickTick task reminders, desktop notifications with quick-complete actions, bar counter, and task list panel."
+
+[[setting]]
+key = "api_token"
+type = "string"
+label_key = "settings.api_token.label"
+description_key = "settings.api_token.description"
+default = ""
+
+[[setting]]
+key = "poll_interval_seconds"
+type = "int"
+label_key = "settings.poll_interval_seconds.label"
+description_key = "settings.poll_interval_seconds.description"
+default = 300
+min = 30
+max = 3600
+step = 30
+
+[[setting]]
+key = "include_inbox"
+type = "bool"
+label_key = "settings.include_inbox.label"
+description_key = "settings.include_inbox.description"
+default = true
+
+[[setting]]
+key = "inbox_project_id"
+type = "string"
+label_key = "settings.inbox_project_id.label"
+description_key = "settings.inbox_project_id.description"
+default = ""
+visible_when = { key = "include_inbox", values = ["true"] }
+
+[[setting]]
+key = "notify_overdue_on_startup"
+type = "bool"
+label_key = "settings.notify_overdue_on_startup.label"
+description_key = "settings.notify_overdue_on_startup.description"
+default = false
+
+[[service]]
+id = "service"
+entry = "service.luau"
+
+[[widget]]
+id = "widget"
+entry = "widget.luau"
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+placement = "attached"
+position = "auto"
+open_near_click = true
+width = 400
+height = 520
+dismiss_on_outside_click = true

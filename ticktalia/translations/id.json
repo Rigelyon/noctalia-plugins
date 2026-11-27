@@ -1,0 +1,83 @@
+{
+  "settings": {
+    "api_token": {
+      "label": "Token API TickTick",
+      "description": "Personal API Token dari TickTick Web (Settings -> Account -> API Token)."
+    },
+    "poll_interval_seconds": {
+      "label": "Interval sinkronisasi (detik)",
+      "description": "Seberapa sering Ticktalia mengambil daftar task dari TickTick Open API."
+    },
+    "include_inbox": {
+      "label": "Sertakan task Inbox",
+      "description": "Ambil task aktif dari Inbox TickTick selain daftar project lainnya."
+    },
+    "inbox_project_id": {
+      "label": "ID project Inbox (opsional)",
+      "description": "ID project Inbox cadangan jika endpoint /open/v1/project/inbox/data tidak tersedia untuk akun Anda."
+    },
+    "notify_overdue_on_startup": {
+      "label": "Notifikasi task terlewat saat mulai",
+      "description": "Kirim notifikasi desktop untuk task yang sudah lewat jatuh tempo saat service baru menyala."
+    }
+  },
+  "notify": {
+    "action_complete": "Selesai",
+    "auth_error_title": "Autentikasi TickTick gagal",
+    "auth_error_body": "Token API TickTick ditolak (HTTP 401). Perbarui token di pengaturan Ticktalia.",
+    "complete_error_title": "Gagal menyelesaikan task",
+    "complete_error_body": "Tidak dapat menandai task selesai (HTTP {status}).",
+    "missed_summary_title": "Pengingat Ticktalia",
+    "missed_summary_body": "{count} pengingat task terlewat lainnya diringkas agar tidak menumpuk.",
+    "due_now": "Jatuh tempo {time}",
+    "all_day": "Seharian",
+    "overdue_prefix": "Terlewat: {title}"
+  },
+  "widget": {
+    "tooltip_title": "Ticktalia",
+    "tooltip_overdue": "Terlewat",
+    "tooltip_today": "Hari ini",
+    "tooltip_upcoming": "Mendatang",
+    "tooltip_status": "Status",
+    "tooltip_last_sync": "Sinkron terakhir",
+    "tooltip_hint": "Klik kiri panel • Klik kanan sinkronkan",
+    "status_unconfigured": "Token belum diisi",
+    "status_syncing": "Menyinkronkan...",
+    "status_ready": "Terhubung",
+    "status_auth_error": "Token ditolak (401)",
+    "status_backoff": "Menunggu coba ulang",
+    "never": "Belum pernah"
+  },
+  "panel": {
+    "title": "Ticktalia",
+    "refresh_tooltip": "Sinkronkan dengan TickTick sekarang",
+    "settings_tooltip": "Buka pengaturan Ticktalia",
+    "filter_all": "Semua",
+    "filter_overdue": "Terlewat",
+    "filter_today": "Hari Ini",
+    "filter_upcoming": "Mendatang",
+    "section_overdue": "TERLEWAT",
+    "section_today": "HARI INI",
+    "section_upcoming": "MENDATANG",
+    "section_nodate": "TANPA TENGGAT",
+    "unconfigured_title": "Hubungkan akun TickTick Anda",
+    "unconfigured_body": "Buat Personal API Token di TickTick Web (Settings -> Account -> API Token) lalu tempel ke pengaturan Ticktalia.",
+    "open_settings": "Buka Pengaturan",
+    "auth_error_title": "Token API tidak valid atau kedaluwarsa (401)",
+    "auth_error_body": "TickTick menolak token API Anda. Buka pengaturan untuk memperbarui token.",
+    "backoff_title": "Sinkronisasi dijeda sementara",
+    "retry_now": "Coba Lagi",
+    "empty_title": "Semua tugas beres",
+    "empty_body": "Tidak ada task aktif yang tertunda di daftar TickTick Anda.",
+    "empty_filter_title": "Tidak ada task di filter ini",
+    "empty_filter_body": "Pilih kategori lain di atas atau muat ulang sinkronisasi.",
+    "complete_tooltip": "Tandai task selesai",
+    "all_day": "Seharian",
+    "priority_high": "Tinggi",
+    "priority_medium": "Sedang",
+    "priority_low": "Rendah",
+    "syncing": "Menyinkronkan...",
+    "synced_at": "Sinkron {time}",
+    "not_synced": "Belum disinkronkan"
+  }
+}

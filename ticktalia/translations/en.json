@@ -1,0 +1,83 @@
+{
+  "settings": {
+    "api_token": {
+      "label": "TickTick API Token",
+      "description": "Personal API token from TickTick Web Settings -> Account -> API Token."
+    },
+    "poll_interval_seconds": {
+      "label": "Sync interval (seconds)",
+      "description": "How often Ticktalia fetches tasks from the TickTick Open API."
+    },
+    "include_inbox": {
+      "label": "Include Inbox tasks",
+      "description": "Fetch active tasks from your TickTick Inbox in addition to listed projects."
+    },
+    "inbox_project_id": {
+      "label": "Inbox project ID (optional)",
+      "description": "Optional fallback project ID if /open/v1/project/inbox/data is unavailable for your account."
+    },
+    "notify_overdue_on_startup": {
+      "label": "Notify overdue tasks on startup",
+      "description": "Send desktop notifications for already-overdue tasks when the service starts."
+    }
+  },
+  "notify": {
+    "action_complete": "Done",
+    "auth_error_title": "TickTick authentication failed",
+    "auth_error_body": "Your TickTick API token was rejected (HTTP 401). Update it in Ticktalia settings.",
+    "complete_error_title": "Failed to complete task",
+    "complete_error_body": "Could not mark task complete (HTTP {status}).",
+    "missed_summary_title": "Ticktalia reminders",
+    "missed_summary_body": "{count} more overdue task reminders were skipped from the toast burst.",
+    "due_now": "Due {time}",
+    "all_day": "All day",
+    "overdue_prefix": "Overdue: {title}"
+  },
+  "widget": {
+    "tooltip_title": "Ticktalia",
+    "tooltip_overdue": "Overdue",
+    "tooltip_today": "Today",
+    "tooltip_upcoming": "Upcoming",
+    "tooltip_status": "Status",
+    "tooltip_last_sync": "Last sync",
+    "tooltip_hint": "Left-click panel • Right-click sync",
+    "status_unconfigured": "Token required",
+    "status_syncing": "Syncing...",
+    "status_ready": "Connected",
+    "status_auth_error": "Auth error (401)",
+    "status_backoff": "Retrying soon",
+    "never": "Never"
+  },
+  "panel": {
+    "title": "Ticktalia",
+    "refresh_tooltip": "Sync with TickTick now",
+    "settings_tooltip": "Open Ticktalia settings",
+    "filter_all": "All",
+    "filter_overdue": "Overdue",
+    "filter_today": "Today",
+    "filter_upcoming": "Upcoming",
+    "section_overdue": "OVERDUE",
+    "section_today": "TODAY",
+    "section_upcoming": "UPCOMING",
+    "section_nodate": "NO DUE DATE",
+    "unconfigured_title": "Connect your TickTick account",
+    "unconfigured_body": "Generate a Personal API Token in TickTick Web (Settings -> Account -> API Token) and paste it into Ticktalia settings.",
+    "open_settings": "Open Settings",
+    "auth_error_title": "Invalid or expired API token (401)",
+    "auth_error_body": "TickTick rejected your API token. Open settings to enter a valid token.",
+    "backoff_title": "Sync paused temporarily",
+    "retry_now": "Retry Now",
+    "empty_title": "All caught up",
+    "empty_body": "No active tasks pending across your synced TickTick lists.",
+    "empty_filter_title": "No tasks in this view",
+    "empty_filter_body": "Switch filter chips above or sync again to refresh.",
+    "complete_tooltip": "Mark task complete",
+    "all_day": "All day",
+    "priority_high": "High",
+    "priority_medium": "Med",
+    "priority_low": "Low",
+    "syncing": "Syncing...",
+    "synced_at": "Synced {time}",
+    "not_synced": "Not synced yet"
+  }
+}
