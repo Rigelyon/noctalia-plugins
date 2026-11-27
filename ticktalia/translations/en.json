@@ -23,6 +23,34 @@
     "show_count_in_bar": {
       "label": "Show task count in bar",
       "description": "Display the overdue and today task count next to the bar icon. Disable for a compact icon-only bar widget."
+    },
+    "notification_style": {
+      "label": "Reminder notification style",
+      "description": "Choose between Ticktalia's custom Wayland overlay card, Noctalia's built-in toast, or both.",
+      "options": {
+        "overlay": "Custom Overlay",
+        "system": "System Toast",
+        "both": "Both"
+      }
+    },
+    "overlay_position": {
+      "label": "Overlay screen position",
+      "description": "Corner or edge where the custom reminder overlay appears. Auto follows Noctalia's notification position.",
+      "options": {
+        "auto": "Follow Noctalia",
+        "top_right": "Top Right",
+        "top_center": "Top Center",
+        "bottom_right": "Bottom Right",
+        "bottom_left": "Bottom Left"
+      }
+    },
+    "overlay_duration_seconds": {
+      "label": "Overlay auto-hide (seconds)",
+      "description": "Seconds before the reminder overlay closes automatically (0 keeps it open until dismissed)."
+    },
+    "notification_sound": {
+      "label": "Play reminder chime",
+      "description": "Play a notification sound when a reminder overlay appears (respects Noctalia DND and sound settings)."
     }
   },
   "notify": {
@@ -88,5 +116,13 @@
     "syncing": "Syncing...",
     "synced_at": "Synced {time}",
     "not_synced": "Not synced yet"
+  },
+  "overlay": {
+    "title": "Ticktalia Reminder",
+    "snooze_15m": "Snooze 15m",
+    "open_panel": "Open Panel",
+    "dismiss_all": "Dismiss all",
+    "paused": "Paused",
+    "more_count": "+{count} more reminders"
   }
 }

@@ -7,7 +7,7 @@ TickTick Open API v1 integration for Noctalia v5: background task reminder notif
 | Field | Value |
 | --- | --- |
 | ID | `rigelyon/ticktalia` |
-| Entries | Bar widget: `widget`; panel: `panel`; service: `service` |
+| Entries | Bar widget: `widget`; panel: `panel`; service: `service`; layer: `reminder_overlay` |
 
 ## Usage
 
@@ -31,6 +31,10 @@ noctalia msg panel-toggle rigelyon/ticktalia:panel
 | `inbox_project_id` | `string` | `""` | Optional fallback project ID when `/open/v1/project/inbox/data` is unavailable. |
 | `notify_overdue_on_startup` | `bool` | `false` | Notify already-overdue task triggers when the service starts. |
 | `show_count_in_bar` | `bool` | `false` | Display the combined overdue and today task count next to the bar icon. |
+| `notification_style` | `select` | `overlay` | Reminder delivery mode: `overlay`, `system`, or `both`. |
+| `overlay_position` | `select` | `auto` | Screen anchor for the custom reminder overlay (`auto`, `top_right`, `top_center`, `bottom_right`, `bottom_left`). |
+| `overlay_duration_seconds` | `int` | `12` | Auto-dismiss timer in seconds for the custom overlay (`0` disables auto-dismiss). |
+| `notification_sound` | `bool` | `true` | Play a chime when reminders appear (respects Noctalia DND and shell sound settings). |
 
 ## IPC
 
@@ -40,6 +44,7 @@ noctalia msg plugin rigelyon/ticktalia:service all sync
 
 - `sync`: immediately fetches projects and tasks from TickTick Open API v1.
 - `complete <projectId>\t<taskId>`: marks the specified task complete.
+- `test-overlay`: shows a sample reminder card in the custom overlay for layout and sound preview.
 
 ## Notes
 

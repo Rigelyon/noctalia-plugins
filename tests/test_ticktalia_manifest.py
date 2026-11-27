@@ -54,6 +54,10 @@ class TestTicktaliaManifest(unittest.TestCase):
         self.assertEqual(manifest["panel"][0]["width"], 520)
         self.assertEqual(manifest["panel"][0]["height"], 660)
 
+        self.assertEqual(len(manifest.get("layer", [])), 1)
+        self.assertEqual(manifest["layer"][0]["id"], "reminder_overlay")
+        self.assertEqual(manifest["layer"][0]["entry"], "overlay.luau")
+
         settings = {s["key"]: s for s in manifest.get("setting", [])}
         self.assertEqual(settings["api_token"]["type"], "string")
         self.assertEqual(settings["api_token"]["default"], "")
@@ -66,6 +70,14 @@ class TestTicktaliaManifest(unittest.TestCase):
         self.assertFalse(settings["notify_overdue_on_startup"]["default"])
         self.assertEqual(settings["show_count_in_bar"]["type"], "bool")
         self.assertFalse(settings["show_count_in_bar"]["default"])
+        self.assertEqual(settings["notification_style"]["type"], "select")
+        self.assertEqual(settings["notification_style"]["default"], "overlay")
+        self.assertEqual(settings["overlay_position"]["type"], "select")
+        self.assertEqual(settings["overlay_position"]["default"], "auto")
+        self.assertEqual(settings["overlay_duration_seconds"]["type"], "int")
+        self.assertEqual(settings["overlay_duration_seconds"]["default"], 12)
+        self.assertEqual(settings["notification_sound"]["type"], "bool")
+        self.assertTrue(settings["notification_sound"]["default"])
 
         for setting in manifest.get("setting", []):
             for key_field in ("label_key", "description_key"):
@@ -73,6 +85,11 @@ class TestTicktaliaManifest(unittest.TestCase):
                     k = setting[key_field]
                     self.assertTrue(has_key_path(en, k), f"Missing '{k}' in en.json")
                     self.assertTrue(has_key_path(id_lang, k), f"Missing '{k}' in id.json")
+            for opt in setting.get("options", []):
+                if "label_key" in opt:
+                    ok = opt["label_key"]
+                    self.assertTrue(has_key_path(en, ok), f"Missing '{ok}' in en.json")
+                    self.assertTrue(has_key_path(id_lang, ok), f"Missing '{ok}' in id.json")
 
         # Validate WebP magic & 960x540 size
         with open(thumb_path, "rb") as f:

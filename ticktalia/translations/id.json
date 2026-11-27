@@ -23,6 +23,34 @@
     "show_count_in_bar": {
       "label": "Tampilkan jumlah task di bar",
       "description": "Tampilkan angka jumlah task terlewat & hari ini di samping ikon bar. Matikan agar bar lebih ringkas (ikon saja)."
+    },
+    "notification_style": {
+      "label": "Gaya notifikasi pengingat",
+      "description": "Pilih antara kartu overlay custom Ticktalia, toast bawaan Noctalia, atau keduanya.",
+      "options": {
+        "overlay": "Overlay Custom",
+        "system": "Toast Bawaan",
+        "both": "Keduanya"
+      }
+    },
+    "overlay_position": {
+      "label": "Posisi overlay di layar",
+      "description": "Posisi munculnya kartu pengingat custom. Otomatis akan mengikuti pengaturan posisi notifikasi Noctalia.",
+      "options": {
+        "auto": "Ikuti Noctalia",
+        "top_right": "Kanan Atas",
+        "top_center": "Tengah Atas",
+        "bottom_right": "Kanan Bawah",
+        "bottom_left": "Kiri Bawah"
+      }
+    },
+    "overlay_duration_seconds": {
+      "label": "Tutup otomatis overlay (detik)",
+      "description": "Durasi sebelum kartu pengingat menutup otomatis (0 = tetap tampil sampai ditutup manual)."
+    },
+    "notification_sound": {
+      "label": "Bunyikan suara pengingat",
+      "description": "Putar suara notifikasi saat overlay pengingat muncul (menghormati DND dan pengaturan suara Noctalia)."
     }
   },
   "notify": {
@@ -88,5 +116,13 @@
     "syncing": "Menyinkronkan...",
     "synced_at": "Sinkron {time}",
     "not_synced": "Belum disinkronkan"
+  },
+  "overlay": {
+    "title": "Pengingat Ticktalia",
+    "snooze_15m": "Tunda 15m",
+    "open_panel": "Buka Panel",
+    "dismiss_all": "Tutup semua",
+    "paused": "Dijeda",
+    "more_count": "+{count} pengingat lainnya"
   }
 }

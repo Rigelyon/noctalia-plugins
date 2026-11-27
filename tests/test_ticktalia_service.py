@@ -37,6 +37,19 @@ local _notifications = {{}}
 local _errors = {{}}
 local _toggledPanels = {{}}
 local _httpCalls = {{}}
+local _layerCalls = {{}}
+local _soundPlays = {{}}
+local _runAsyncCalls = {{}}
+local _dndStatus = "off"
+local _shellSettings = {{
+    ["audio.enable_sounds"] = true,
+    ["audio.enable_notification_sounds"] = true,
+    ["audio.sound_theme"] = "freedesktop",
+    ["notification.position"] = "top_right",
+    ["notification.offset_x"] = 20,
+    ["notification.offset_y"] = 8,
+    ["notification.layer"] = "top",
+}}
 local _httpResponder = function(req)
     return {{ ok = true, status = 200, body = "[]" }}
 end
@@ -164,6 +177,7 @@ noctalia = {{
     log = function(msg) table.insert(_logs, msg) end,
     setUpdateInterval = function(ms) end,
     getConfig = function(k) return _config[k] end,
+    getSetting = function(k) return _shellSettings[k] end,
     nowMs = function() return _nowSec * 1000 end,
     formatTime = function(pat, ts) return os.date(pat, ts or _nowSec) end,
     isValidTimezone = function(tz) return tz == "Asia/Jakarta" or tz == "UTC" end,
@@ -183,6 +197,25 @@ noctalia = {{
         return true, nil
     end,
     togglePanel = function(id) table.insert(_toggledPanels, id) end,
+    layer = {{
+        show = function(id) table.insert(_layerCalls, {{ op = "show", id = id }}) end,
+        hide = function(id) table.insert(_layerCalls, {{ op = "hide", id = id }}) end,
+        configure = function(id, props) table.insert(_layerCalls, {{ op = "configure", id = id, props = props }}) end,
+    }},
+    sound = {{
+        load = function(name, path, cb)
+            if cb then cb(true, nil) end
+            return true
+        end,
+        play = function(name) table.insert(_soundPlays, name) end,
+    }},
+    runAsync = function(cmd, cb)
+        table.insert(_runAsyncCalls, cmd)
+        if type(cmd) == "table" and cmd[3] == "notification-dnd-status" and cb then
+            cb({{ exitCode = 0, stdout = _dndStatus .. "\\n", stderr = "" }})
+        end
+        return true
+    end,
     notify = function(title, body, opts)
         table.insert(_notifications, {{ title = title, body = body, opts = opts }})
     end,
@@ -298,6 +331,7 @@ print(_state["ticktalia.state"].status, #_httpCalls == callsAfterFirst, #_errors
                 f"""
 _nowSec = {due_ts - 60}
 _config.api_token = "valid-token"
+_config.notification_style = "system"
 _httpResponder = function(req)
     if req.url:match("/open/v1/project$") then
         return {{ ok = true, status = 200, body = '[{{"id":"p1","name":"Work","color":"#0d9488"}}]' }}
@@ -343,6 +377,65 @@ print(_state["ticktalia.state"].counts.total)
             self.assertEqual(lines[2], "1")
             self.assertEqual(lines[3], "1\trigelyon/ticktalia:panel")
             self.assertEqual(lines[4], "0")
+
+    def test_custom_overlay_respects_dnd_and_supports_snooze_and_sound(self):
+        wib = timezone(timedelta(hours=7))
+        due_ts = int(datetime(2026, 11, 28, 12, 0, 0, tzinfo=wib).timestamp())
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out = run_service_scenario(
+                f"""
+_nowSec = {due_ts}
+_config.api_token = "valid-token"
+_config.notification_style = "overlay"
+_config.notification_sound = true
+_config.notify_overdue_on_startup = true
+_dndStatus = "on"
+_httpResponder = function(req)
+    if req.url:match("/open/v1/project$") then
+        return {{ ok = true, status = 200, body = '[{{"id":"p1","name":"Work","color":"#0d9488"}}]' }}
+    elseif req.url:match("/open/v1/project/p1/data$") then
+        return {{
+            ok = true,
+            status = 200,
+            body = '{{"tasks":[{{"id":"task1","projectId":"p1","title":"Overlay Task","dueDate":"2026-11-28T12:00:00+0700","isAllDay":false,"reminders":["TRIGGER:PT0S"],"priority":5,"status":0}},{{"id":"task2","projectId":"p1","title":"Second Task","dueDate":"2026-11-28T12:05:00+0700","isAllDay":false,"reminders":["TRIGGER:PT0S"],"priority":3,"status":0}}]}}'
+        }}
+    elseif req.url:match("/open/v1/project/inbox/data$") then
+        return {{ ok = true, status = 404, body = "not found" }}
+    end
+    return {{ ok = true, status = 200, body = "{{}}" }}
+end
+dofile({json.dumps(SERVICE_LUAU)})
+-- DND is ON: task1 is due now, so overlay and sound must be suppressed!
+print(tostring(_state["ticktalia.overlay"] and _state["ticktalia.overlay"].visible), #_soundPlays, #_notifications)
+
+-- Turn DND OFF and advance to task2 due time -> overlay shows AND sound plays
+_dndStatus = "off"
+_nowSec = {due_ts + 300}
+update()
+print(tostring(_state["ticktalia.overlay"].visible), #_state["ticktalia.overlay"].items, _state["ticktalia.overlay"].items[1].id, #_soundPlays)
+
+-- Snooze task2 for 15 minutes -> overlay hides immediately
+noctalia.state.set("ticktalia.command", {{ action = "snooze", taskId = "task2", minutes = 15, seq = 99 }})
+print(tostring(_state["ticktalia.overlay"].visible))
+
+-- 10 minutes later: snooze has not expired yet
+_nowSec = {due_ts + 300 + 600}
+update()
+print(tostring(_state["ticktalia.overlay"].visible))
+
+-- 15 minutes later: snooze wakes up and re-shows task2!
+_nowSec = {due_ts + 300 + 900}
+update()
+print(tostring(_state["ticktalia.overlay"].visible), _state["ticktalia.overlay"].items[1].id)
+""",
+                tmpdir,
+            )
+            lines = out.splitlines()
+            self.assertEqual(lines[0], "false\t0\t0")
+            self.assertEqual(lines[1], "true\t1\ttask2\t1")
+            self.assertEqual(lines[2], "false")
+            self.assertEqual(lines[3], "false")
+            self.assertEqual(lines[4], "true\ttask2")
 
 
 if __name__ == "__main__":

@@ -1,15 +1,18 @@
 --!nonstrict
--- service.luau — Headless TickTick Open API v1 sync, reminder scheduler, and completion handler.
+-- service.luau — Headless TickTick Open API v1 sync, reminder scheduler, DND/sound-aware overlay & notifications.
 
 local parser = require("./parser.luau")
 local scheduler = require("./scheduler.luau")
 
 local BASE_URL = "https://api.ticktick.com/open/v1"
 local PANEL_ID = "rigelyon/ticktalia:panel"
+local LAYER_ID = "reminder_overlay"
 local STATE_KEY = "ticktalia.state"
+local OVERLAY_KEY = "ticktalia.overlay"
 local COMMAND_KEY = "ticktalia.command"
 local NOTIFIED_MAX_AGE_SEC = 7 * 86400
 local LOCAL_TICK_MS = 5000
+local MAX_OVERLAY_ITEMS = 4
 
 noctalia.setUpdateInterval(LOCAL_TICK_MS)
 
@@ -41,6 +44,27 @@ local function loadConfig()
   elseif poll > 3600 then
     poll = 3600
   end
+
+  local ovDur = tonumber(noctalia.getConfig("overlay_duration_seconds"))
+  if ovDur == nil then
+    ovDur = 12
+  end
+  if ovDur < 0 then
+    ovDur = 0
+  elseif ovDur > 60 then
+    ovDur = 60
+  end
+
+  local style = tostring(noctalia.getConfig("notification_style") or "overlay")
+  if style ~= "overlay" and style ~= "system" and style ~= "both" then
+    style = "overlay"
+  end
+
+  local ovPos = tostring(noctalia.getConfig("overlay_position") or "auto")
+  if ovPos ~= "auto" and ovPos ~= "top_right" and ovPos ~= "top_center" and ovPos ~= "bottom_right" and ovPos ~= "bottom_left" then
+    ovPos = "auto"
+  end
+
   return {
     apiToken = noctalia.string.trim(tostring(noctalia.getConfig("api_token") or "")),
     pollIntervalSeconds = poll,
@@ -48,6 +72,10 @@ local function loadConfig()
     inboxProjectId = noctalia.string.trim(tostring(noctalia.getConfig("inbox_project_id") or "")),
     notifyOverdueOnStartup = noctalia.getConfig("notify_overdue_on_startup") == true,
     showCountInBar = noctalia.getConfig("show_count_in_bar") == true,
+    notificationStyle = style,
+    overlayPosition = ovPos,
+    overlayDurationSeconds = ovDur,
+    notificationSound = noctalia.getConfig("notification_sound") ~= false,
   }
 end
 
@@ -61,12 +89,18 @@ local nextRetryAt = 0
 local lastSyncAt = nil
 local lastSyncTriggerAt = 0
 local lastHandledCommandSeq = -1
+local overlayRevision = 0
+local soundLoadState = "idle" -- "idle" | "loading" | "ready" | "fallback"
+local soundLoadedPath = ""
 
 local currentStatus = "unconfigured"
 local currentErrorMessage = nil
 local currentInboxWarning = nil
 local activeTasks = {}
 local notifiedMap = {}
+local snoozedMap = {}
+local overlayQueue = {}
+local overlayOverflow = 0
 local notifiedFilePath = nil
 
 local function resolveNotifiedFilePath()
@@ -82,6 +116,33 @@ local function resolveNotifiedFilePath()
   return notifiedFilePath
 end
 
+local function saveNotifiedMap()
+  local path = resolveNotifiedFilePath()
+  if not path or not noctalia.writeFile then
+    return
+  end
+  local nowSec = nowSeconds()
+  local pruned, _ = scheduler.pruneNotified(notifiedMap, nowSec, NOTIFIED_MAX_AGE_SEC)
+  notifiedMap = pruned
+
+  local cleanSnoozed = {}
+  for tid, entry in pairs(snoozedMap) do
+    if type(entry) == "table" and type(entry.wakeAt) == "number" and (nowSec - entry.wakeAt) <= NOTIFIED_MAX_AGE_SEC then
+      cleanSnoozed[tid] = entry
+    end
+  end
+  snoozedMap = cleanSnoozed
+
+  local encoded, _ = noctalia.json.encode({
+    version = 1,
+    keys = notifiedMap,
+    snoozed = snoozedMap,
+  })
+  if encoded then
+    noctalia.writeFile(path, encoded)
+  end
+end
+
 local function loadNotifiedMap()
   local path = resolveNotifiedFilePath()
   if not path or not noctalia.readFile then
@@ -92,28 +153,19 @@ local function loadNotifiedMap()
     return
   end
   local decoded, _ = noctalia.json.decode(raw)
-  if type(decoded) == "table" and type(decoded.keys) == "table" then
-    local pruned, changed = scheduler.pruneNotified(decoded.keys, nowSeconds(), NOTIFIED_MAX_AGE_SEC)
-    notifiedMap = pruned
-    if changed and noctalia.writeFile then
-      local encoded, _ = noctalia.json.encode({ version = 1, keys = notifiedMap })
-      if encoded then
-        noctalia.writeFile(path, encoded)
-      end
+  if type(decoded) == "table" then
+    local changed = false
+    if type(decoded.keys) == "table" then
+      local pruned, prunedChanged = scheduler.pruneNotified(decoded.keys, nowSeconds(), NOTIFIED_MAX_AGE_SEC)
+      notifiedMap = pruned
+      changed = prunedChanged
     end
-  end
-end
-
-local function saveNotifiedMap()
-  local path = resolveNotifiedFilePath()
-  if not path or not noctalia.writeFile then
-    return
-  end
-  local pruned, _ = scheduler.pruneNotified(notifiedMap, nowSeconds(), NOTIFIED_MAX_AGE_SEC)
-  notifiedMap = pruned
-  local encoded, _ = noctalia.json.encode({ version = 1, keys = notifiedMap })
-  if encoded then
-    noctalia.writeFile(path, encoded)
+    if type(decoded.snoozed) == "table" then
+      snoozedMap = decoded.snoozed
+    end
+    if changed then
+      saveNotifiedMap()
+    end
   end
 end
 
@@ -162,6 +214,289 @@ local function formatNotifyBody(task, bucket)
     return header
   end
   return header
+end
+
+local function resolveOverlayGeometry()
+  local pos = cfg.overlayPosition
+  local offX = 16
+  local offY = 16
+  local targetLayer = "overlay"
+
+  if noctalia.getSetting then
+    local sx = tonumber(noctalia.getSetting("notification.offset_x"))
+    local sy = tonumber(noctalia.getSetting("notification.offset_y"))
+    if sx and sx >= 0 then
+      offX = sx
+    end
+    if sy and sy >= 0 then
+      offY = sy
+    end
+    local shellLayer = noctalia.getSetting("notification.layer")
+    if shellLayer == "top" or shellLayer == "overlay" then
+      targetLayer = shellLayer
+    end
+    if pos == "auto" then
+      local shellPos = noctalia.getSetting("notification.position")
+      if type(shellPos) == "string" and shellPos ~= "" then
+        pos = shellPos
+      else
+        pos = "top_right"
+      end
+    end
+  elseif pos == "auto" then
+    pos = "top_right"
+  end
+
+  local anchors = { "top", "right" }
+  local margins = { top = offY, right = offX, bottom = 0, left = 0 }
+
+  if pos == "top_center" then
+    anchors = { "top" }
+    margins = { top = offY, right = 0, bottom = 0, left = 0 }
+  elseif pos == "top_left" then
+    anchors = { "top", "left" }
+    margins = { top = offY, right = 0, bottom = 0, left = offX }
+  elseif pos == "bottom_right" then
+    anchors = { "bottom", "right" }
+    margins = { top = 0, right = offX, bottom = offY, left = 0 }
+  elseif pos == "bottom_left" then
+    anchors = { "bottom", "left" }
+    margins = { top = 0, right = 0, bottom = offY, left = offX }
+  elseif pos == "bottom_center" then
+    anchors = { "bottom" }
+    margins = { top = 0, right = 0, bottom = offY, left = 0 }
+  end
+
+  return {
+    layer = targetLayer,
+    anchors = anchors,
+    margins = margins,
+    position = pos,
+  }
+end
+
+local function publishOverlayState(bumpRevision)
+  if bumpRevision then
+    overlayRevision = overlayRevision + 1
+  end
+
+  local visible = #overlayQueue > 0
+  local geo = resolveOverlayGeometry()
+
+  if visible and noctalia.layer then
+    pcall(function()
+      noctalia.layer.configure(LAYER_ID, {
+        layer = geo.layer,
+        anchors = geo.anchors,
+        margins = geo.margins,
+        width = 390,
+        height = 0,
+        exclusiveZone = -1,
+        keyboard = "none",
+      })
+    end)
+  end
+
+  noctalia.state.set(OVERLAY_KEY, {
+    visible = visible,
+    position = geo.position,
+    durationMs = cfg.overlayDurationSeconds * 1000,
+    revision = overlayRevision,
+    overflowCount = overlayOverflow,
+    items = overlayQueue,
+  })
+
+  if noctalia.layer then
+    if visible then
+      pcall(function() noctalia.layer.show(LAYER_ID) end)
+    else
+      pcall(function() noctalia.layer.hide(LAYER_ID) end)
+    end
+  end
+end
+
+local function shouldPlaySound()
+  if not cfg.notificationSound then
+    return false
+  end
+  if noctalia.getSetting then
+    if noctalia.getSetting("audio.enable_sounds") == false then
+      return false
+    end
+    if noctalia.getSetting("audio.enable_notification_sounds") == false then
+      return false
+    end
+  end
+  return true
+end
+
+local function playNotificationChime()
+  if not shouldPlaySound() then
+    return
+  end
+
+  local theme = "freedesktop"
+  if noctalia.getSetting then
+    local configuredTheme = noctalia.getSetting("audio.sound_theme")
+    if type(configuredTheme) == "string" and configuredTheme ~= "" then
+      theme = configuredTheme
+    end
+  end
+  local soundPath = "/usr/share/sounds/" .. theme .. "/stereo/message-new-instant.oga"
+
+  local function fallbackPlay()
+    if noctalia.runAsync then
+      noctalia.runAsync({ "canberra-gtk-play", "-i", "message-new-instant" })
+    end
+  end
+
+  if noctalia.sound and noctalia.sound.load and noctalia.sound.play then
+    if soundLoadState == "ready" and soundLoadedPath == soundPath then
+      noctalia.sound.play("ticktalia_chime")
+      return
+    elseif soundLoadState == "fallback" and soundLoadedPath == soundPath then
+      fallbackPlay()
+      return
+    elseif soundLoadState ~= "loading" then
+      soundLoadState = "loading"
+      soundLoadedPath = soundPath
+      local accepted = noctalia.sound.load("ticktalia_chime", soundPath, function(ok, _err)
+        if ok then
+          soundLoadState = "ready"
+          noctalia.sound.play("ticktalia_chime")
+        else
+          soundLoadState = "fallback"
+          fallbackPlay()
+        end
+      end)
+      if not accepted then
+        soundLoadState = "fallback"
+        fallbackPlay()
+      end
+      return
+    end
+  end
+
+  fallbackPlay()
+end
+
+local function checkDndStatus(callback)
+  if not noctalia.runAsync then
+    callback(false)
+    return
+  end
+  local started = noctalia.runAsync({ "noctalia", "msg", "notification-dnd-status" }, function(res)
+    local isDnd = false
+    if res and res.exitCode == 0 and type(res.stdout) == "string" then
+      local trimmed = noctalia.string.trim(string.lower(res.stdout))
+      isDnd = (trimmed == "on" or trimmed == "true" or trimmed == "1")
+    end
+    callback(isDnd)
+  end, 1500)
+  if not started then
+    callback(false)
+  end
+end
+
+local function buildOverlayItem(task, triggerKey, nowSec)
+  local todayYmd = localYmd(nowSec)
+  local bucket = scheduler.classifyTask(task, nowSec, todayYmd, localYmd)
+  local notePreview = ""
+  if type(task.note) == "string" and task.note ~= "" then
+    notePreview = noctalia.string.trim(string.gsub(task.note, "%s+", " "))
+    if #notePreview > 130 then
+      notePreview = string.sub(notePreview, 1, 127) .. "..."
+    end
+  end
+  return {
+    id = task.id,
+    projectId = task.projectId or "inbox",
+    projectName = task.projectName or "Inbox",
+    projectColor = task.projectColor or "",
+    title = task.title ~= "" and task.title or "TickTick Task",
+    notePreview = notePreview,
+    dueDisplay = formatDueDisplay(task, todayYmd),
+    isAllDay = task.isAllDay == true,
+    priority = task.priority or 0,
+    bucket = bucket,
+    subtaskDone = task.subtaskDone or 0,
+    subtaskTotal = task.subtaskTotal or 0,
+    triggerKey = triggerKey or "",
+  }
+end
+
+local function dispatchReminders(itemsToDeliver, overflowCount)
+  if #itemsToDeliver == 0 and (overflowCount or 0) <= 0 then
+    return
+  end
+
+  checkDndStatus(function(isDnd)
+    if isDnd then
+      noctalia.log("ticktalia: DND active, suppressing reminder popup and sound")
+      return
+    end
+
+    local nowSec = nowSeconds()
+    local todayYmd = localYmd(nowSec)
+    local useOverlay = (cfg.notificationStyle == "overlay" or cfg.notificationStyle == "both")
+    local useSystem = (cfg.notificationStyle == "system" or cfg.notificationStyle == "both")
+
+    if useOverlay then
+      for _, item in ipairs(itemsToDeliver) do
+        local card = buildOverlayItem(item.task, item.triggerKey, nowSec)
+        local replaced = false
+        for idx, existing in ipairs(overlayQueue) do
+          if existing.id == card.id then
+            overlayQueue[idx] = card
+            replaced = true
+            break
+          end
+        end
+        if not replaced then
+          table.insert(overlayQueue, 1, card)
+        end
+      end
+      while #overlayQueue > MAX_OVERLAY_ITEMS do
+        table.remove(overlayQueue)
+        overlayOverflow = overlayOverflow + 1
+      end
+      overlayOverflow = overlayOverflow + (overflowCount or 0)
+      publishOverlayState(true)
+      playNotificationChime()
+    end
+
+    if useSystem then
+      for _, item in ipairs(itemsToDeliver) do
+        local t = item.task
+        local bucket = scheduler.classifyTask(t, nowSec, todayYmd, localYmd)
+        local title = t.title ~= "" and t.title or "TickTick Task"
+        if bucket == "overdue" then
+          title = tr("notify.overdue_prefix", { title = title })
+        end
+        local body = formatNotifyBody(t, bucket)
+        local ctx = tostring(t.projectId or "inbox") .. "\t" .. tostring(t.id)
+        noctalia.notify(title, body, {
+          actions = {
+            { id = "complete", label = tr("notify.action_complete") },
+          },
+          onAction = "onNotifyAction",
+          context = ctx,
+        })
+      end
+
+      if (overflowCount or 0) > 0 then
+        noctalia.notify(
+          tr("notify.missed_summary_title"),
+          tr("notify.missed_summary_body", { count = overflowCount }),
+          {
+            actions = {},
+            onAction = "onNotifyAction",
+            context = "summary",
+          }
+        )
+      end
+    end
+  end)
 end
 
 local function publishState()
@@ -260,6 +595,15 @@ local function publishState()
   })
 end
 
+local function findActiveTask(taskId)
+  for _, t in ipairs(activeTasks) do
+    if t.id == taskId then
+      return t
+    end
+  end
+  return nil
+end
+
 local function evaluateAndNotify()
   if cfg.apiToken == "" or currentStatus == "unconfigured" or currentStatus == "auth_error" then
     return
@@ -273,38 +617,56 @@ local function evaluateAndNotify()
   })
   isFirstEval = false
 
-  if eval.dirty then
+  local dueSnoozes = {}
+  local snoozeDirty = false
+  for tid, entry in pairs(snoozedMap) do
+    if type(entry) == "table" and type(entry.wakeAt) == "number" and nowSec >= entry.wakeAt then
+      local t = findActiveTask(tid)
+      snoozedMap[tid] = nil
+      snoozeDirty = true
+      if t and (t.status or 0) == 0 then
+        table.insert(dueSnoozes, {
+          task = t,
+          triggerTs = nowSec,
+          triggerKey = tostring(entry.triggerKey or (tid .. ":" .. tostring(nowSec))),
+        })
+      end
+    end
+  end
+
+  if eval.dirty or snoozeDirty then
     saveNotifiedMap()
   end
 
+  local combined = {}
   for _, item in ipairs(eval.toNotify) do
-    local t = item.task
-    local bucket = scheduler.classifyTask(t, nowSec, localYmd(nowSec), localYmd)
-    local title = t.title ~= "" and t.title or "TickTick Task"
-    if bucket == "overdue" then
-      title = tr("notify.overdue_prefix", { title = title })
-    end
-    local body = formatNotifyBody(t, bucket)
-    local ctx = tostring(t.projectId or "inbox") .. "\t" .. tostring(t.id)
-    noctalia.notify(title, body, {
-      actions = {
-        { id = "complete", label = tr("notify.action_complete") },
-      },
-      onAction = "onNotifyAction",
-      context = ctx,
-    })
+    table.insert(combined, item)
+  end
+  for _, item in ipairs(dueSnoozes) do
+    table.insert(combined, item)
   end
 
-  if eval.overflowCount > 0 then
-    noctalia.notify(
-      tr("notify.missed_summary_title"),
-      tr("notify.missed_summary_body", { count = eval.overflowCount }),
-      {
-        actions = {},
-        onAction = "onNotifyAction",
-        context = "summary",
-      }
-    )
+  if #combined > 0 or eval.overflowCount > 0 then
+    dispatchReminders(combined, eval.overflowCount)
+  end
+end
+
+local function removeOverlayItem(taskId)
+  local kept = {}
+  local removed = false
+  for _, item in ipairs(overlayQueue) do
+    if item.id == taskId then
+      removed = true
+    else
+      table.insert(kept, item)
+    end
+  end
+  if removed then
+    overlayQueue = kept
+    if #overlayQueue == 0 then
+      overlayOverflow = 0
+    end
+    publishOverlayState(false)
   end
 end
 
@@ -544,9 +906,19 @@ local function syncFromTickTick(force)
 end
 
 local function completeTask(projectId, taskId)
-  if cfg.apiToken == "" or type(taskId) ~= "string" or taskId == "" then
+  if type(taskId) ~= "string" or taskId == "" then
     return
   end
+  removeOverlayItem(taskId)
+  if snoozedMap[taskId] then
+    snoozedMap[taskId] = nil
+    saveNotifiedMap()
+  end
+
+  if cfg.apiToken == "" then
+    return
+  end
+
   local pid = (type(projectId) == "string" and projectId ~= "") and projectId or "inbox"
   local url = BASE_URL .. "/project/" .. noctalia.string.urlEncode(pid) .. "/task/" .. noctalia.string.urlEncode(taskId) .. "/complete"
 
@@ -583,6 +955,20 @@ local function completeTask(projectId, taskId)
   end)
 end
 
+local function snoozeTask(taskId, triggerKey, minutes)
+  if type(taskId) ~= "string" or taskId == "" then
+    return
+  end
+  local mins = tonumber(minutes) or 15
+  local wakeAt = nowSeconds() + mins * 60
+  snoozedMap[taskId] = {
+    wakeAt = wakeAt,
+    triggerKey = tostring(triggerKey or ""),
+  }
+  saveNotifiedMap()
+  removeOverlayItem(taskId)
+end
+
 local function handleCommand(cmd)
   if type(cmd) ~= "table" then
     return
@@ -601,6 +987,14 @@ local function handleCommand(cmd)
     syncFromTickTick(true)
   elseif cmd.action == "complete" then
     completeTask(cmd.projectId, cmd.taskId)
+  elseif cmd.action == "snooze" then
+    snoozeTask(cmd.taskId, cmd.triggerKey, cmd.minutes)
+  elseif cmd.action == "dismiss_overlay_item" then
+    removeOverlayItem(cmd.taskId)
+  elseif cmd.action == "dismiss_overlay" then
+    overlayQueue = {}
+    overlayOverflow = 0
+    publishOverlayState(false)
   end
 end
 
@@ -632,6 +1026,10 @@ function onConfigChanged()
     nextRetryAt = 0
   end
 
+  if #overlayQueue > 0 then
+    publishOverlayState(false)
+  end
+
   syncFromTickTick(true)
 end
 
@@ -649,6 +1047,23 @@ function onIpc(event, payload)
     if tid and tid ~= "" then
       completeTask(pid, tid)
     end
+  elseif event == "test-overlay" then
+    local nowSec = nowSeconds()
+    local sampleTask = {
+      id = "demo-preview",
+      projectId = "inbox",
+      projectName = "Work",
+      projectColor = "#0d9488",
+      title = "Review Ticktalia reminder card",
+      note = "Custom Wayland overlay with Snooze, Done, and hover-to-pause progress bar.",
+      anchorTs = nowSec,
+      isAllDay = false,
+      priority = 5,
+      subtaskDone = 1,
+      subtaskTotal = 2,
+      status = 0,
+    }
+    dispatchReminders({ { task = sampleTask, triggerTs = nowSec, triggerKey = "demo:" .. tostring(nowSec) } }, 0)
   end
 end
 
@@ -670,5 +1085,6 @@ end
 
 noctalia.state.watch(COMMAND_KEY, handleCommand)
 loadNotifiedMap()
+publishOverlayState(false)
 publishState()
 syncFromTickTick(true)

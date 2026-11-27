@@ -55,6 +55,51 @@ label_key = "settings.show_count_in_bar.label"
 description_key = "settings.show_count_in_bar.description"
 default = false
 
+[[setting]]
+key = "notification_style"
+type = "select"
+label_key = "settings.notification_style.label"
+description_key = "settings.notification_style.description"
+default = "overlay"
+options = [
+  { value = "overlay", label_key = "settings.notification_style.options.overlay" },
+  { value = "system", label_key = "settings.notification_style.options.system" },
+  { value = "both", label_key = "settings.notification_style.options.both" },
+]
+
+[[setting]]
+key = "overlay_position"
+type = "select"
+label_key = "settings.overlay_position.label"
+description_key = "settings.overlay_position.description"
+default = "auto"
+visible_when = { key = "notification_style", values = ["overlay", "both"] }
+options = [
+  { value = "auto", label_key = "settings.overlay_position.options.auto" },
+  { value = "top_right", label_key = "settings.overlay_position.options.top_right" },
+  { value = "top_center", label_key = "settings.overlay_position.options.top_center" },
+  { value = "bottom_right", label_key = "settings.overlay_position.options.bottom_right" },
+  { value = "bottom_left", label_key = "settings.overlay_position.options.bottom_left" },
+]
+
+[[setting]]
+key = "overlay_duration_seconds"
+type = "int"
+label_key = "settings.overlay_duration_seconds.label"
+description_key = "settings.overlay_duration_seconds.description"
+default = 12
+min = 0
+max = 60
+step = 2
+visible_when = { key = "notification_style", values = ["overlay", "both"] }
+
+[[setting]]
+key = "notification_sound"
+type = "bool"
+label_key = "settings.notification_sound.label"
+description_key = "settings.notification_sound.description"
+default = true
+
 [[service]]
 id = "service"
 entry = "service.luau"
@@ -72,3 +117,15 @@ open_near_click = true
 width = 520
 height = 660
 dismiss_on_outside_click = true
+
+[[layer]]
+id = "reminder_overlay"
+entry = "overlay.luau"
+layer = "overlay"
+anchors = ["top", "right"]
+width = 390
+height = 0
+margins = { top = 16, right = 16 }
+exclusive_zone = -1
+keyboard = "none"
+output = "focused"
