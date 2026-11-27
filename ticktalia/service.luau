@@ -12,7 +12,7 @@ local OVERLAY_KEY = "ticktalia.overlay"
 local COMMAND_KEY = "ticktalia.command"
 local NOTIFIED_MAX_AGE_SEC = 7 * 86400
 local LOCAL_TICK_MS = 5000
-local MAX_OVERLAY_ITEMS = 4
+local MAX_OVERLAY_ITEMS = 3
 
 noctalia.setUpdateInterval(LOCAL_TICK_MS)
 
@@ -226,10 +226,10 @@ local function resolveOverlayGeometry()
     local sx = tonumber(noctalia.getSetting("notification.offset_x"))
     local sy = tonumber(noctalia.getSetting("notification.offset_y"))
     if sx and sx >= 0 then
-      offX = sx
+      offX = math.max(12, sx)
     end
     if sy and sy >= 0 then
-      offY = sy
+      offY = math.max(12, sy)
     end
     local shellLayer = noctalia.getSetting("notification.layer")
     if shellLayer == "top" or shellLayer == "overlay" then
@@ -289,9 +289,9 @@ local function publishOverlayState(bumpRevision)
         layer = geo.layer,
         anchors = geo.anchors,
         margins = geo.margins,
-        width = 390,
+        width = 380,
         height = 0,
-        exclusiveZone = -1,
+        exclusiveZone = 0,
         keyboard = "none",
       })
     end)

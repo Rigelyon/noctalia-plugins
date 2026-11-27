@@ -1,5 +1,5 @@
 --!nonstrict
--- overlay.luau — Custom Wayland [[layer]] reminder overlay with countdown, hover-pause, snooze, and complete actions.
+-- overlay.luau — Custom Wayland [[layer]] reminder overlay with balanced buttons, hover-pause, and compact stacking.
 
 local OVERLAY_KEY = "ticktalia.overlay"
 local COMMAND_KEY = "ticktalia.command"
@@ -45,15 +45,13 @@ local function priorityColor(item)
     return "error"
   elseif p >= 3 then
     return "#f59e0b"
-  elseif p >= 1 then
-    return "primary"
   end
   return "primary"
 end
 
 local renderNow
 
-local function buildOverlayItemCard(item)
+local function buildOverlayItemCard(item, isStacked)
   local stripeColor = priorityColor(item)
   local isOverdue = item.bucket == "overdue"
   local dotColor = (type(item.projectColor) == "string" and item.projectColor ~= "")
@@ -113,11 +111,11 @@ local function buildOverlayItemCard(item)
     ui.row({ gap = 10, align = "start" }, {
       ui.box({
         width = 4,
-        height = 34,
+        height = 36,
         radius = 2,
         fill = stripeColor,
       }),
-      ui.column({ flexGrow = 1, gap = 3 }, {
+      ui.column({ flexGrow = 1, gap = 4 }, {
         ui.label({
           text = tostring(item.title or ""),
           fontSize = 13,
@@ -149,11 +147,30 @@ local function buildOverlayItemCard(item)
       text = item.notePreview,
       fontSize = 11,
       color = "on_surface_variant",
-      maxLines = 2,
+      maxLines = isStacked and 1 or 2,
     }))
   end
 
+  -- Balanced 50/50 action row: Snooze (secondary) on left, Done (primary) on right
   table.insert(cardChildren, ui.row({ gap = 8, align = "center" }, {
+    ui.button({
+      key = "ov_snooze_" .. tostring(item.id),
+      text = tr("overlay.snooze_15m"),
+      glyph = "clock",
+      glyphSize = 14,
+      variant = "secondary",
+      controlSize = "sm",
+      flexGrow = 1,
+      onHover = onElementHover,
+      onClick = function()
+        sendCommand({
+          action = "snooze",
+          taskId = tostring(item.id),
+          triggerKey = tostring(item.triggerKey or ""),
+          minutes = 15,
+        })
+      end,
+    }),
     ui.button({
       key = "ov_done_" .. tostring(item.id),
       text = tr("notify.action_complete"),
@@ -171,32 +188,15 @@ local function buildOverlayItemCard(item)
         })
       end,
     }),
-    ui.button({
-      key = "ov_snooze_" .. tostring(item.id),
-      text = tr("overlay.snooze_15m"),
-      glyph = "clock",
-      glyphSize = 13,
-      variant = "outline",
-      controlSize = "sm",
-      onHover = onElementHover,
-      onClick = function()
-        sendCommand({
-          action = "snooze",
-          taskId = tostring(item.id),
-          triggerKey = tostring(item.triggerKey or ""),
-          minutes = 15,
-        })
-      end,
-    }),
   }))
 
   return ui.column({
     key = "ov_item_" .. tostring(item.id),
     fill = "surface_container",
-    border = isOverdue and "error/0.4" or "outline/0.28",
+    border = isOverdue and "error/0.38" or "outline/0.24",
     borderWidth = 1,
     radius = 10,
-    padding = 11,
+    padding = 10,
     gap = 8,
   }, cardChildren)
 end
@@ -217,33 +217,7 @@ renderNow = function()
   end
 
   local isPaused = hoverCount > 0
-  local headerRight = {
-    ui.button({
-      key = "ov_open_panel",
-      text = tr("overlay.open_panel"),
-      variant = "ghost",
-      controlSize = "sm",
-      onHover = onElementHover,
-      onClick = function()
-        if noctalia and noctalia.togglePanel then
-          noctalia.togglePanel(PANEL_ID)
-        end
-        sendCommand({ action = "dismiss_overlay" })
-      end,
-    }),
-    ui.button({
-      key = "ov_dismiss_all",
-      glyph = "x",
-      glyphSize = 14,
-      variant = "ghost",
-      controlSize = "sm",
-      tooltip = tr("overlay.dismiss_all"),
-      onHover = onElementHover,
-      onClick = function()
-        sendCommand({ action = "dismiss_overlay" })
-      end,
-    }),
-  }
+  local isStacked = #items > 1
 
   local headerLeft = {
     ui.row({
@@ -268,8 +242,8 @@ renderNow = function()
     table.insert(headerLeft, ui.row({
       fill = "#f59e0b/0.15",
       radius = 4,
-      paddingH = 5,
-      paddingV = 1,
+      paddingH = 6,
+      paddingV = 2,
       align = "center",
     }, {
       ui.label({
@@ -281,10 +255,40 @@ renderNow = function()
     }))
   end
 
+  local headerRight = {
+    ui.button({
+      key = "ov_open_panel",
+      text = tr("overlay.open_panel"),
+      glyph = "list-check",
+      glyphSize = 13,
+      variant = "outline",
+      controlSize = "sm",
+      onHover = onElementHover,
+      onClick = function()
+        if noctalia and noctalia.togglePanel then
+          noctalia.togglePanel(PANEL_ID)
+        end
+        sendCommand({ action = "dismiss_overlay" })
+      end,
+    }),
+    ui.button({
+      key = "ov_dismiss_all",
+      glyph = "x",
+      glyphSize = 14,
+      variant = "outline",
+      controlSize = "sm",
+      tooltip = tr("overlay.dismiss_all"),
+      onHover = onElementHover,
+      onClick = function()
+        sendCommand({ action = "dismiss_overlay" })
+      end,
+    }),
+  }
+
   local children = {
     ui.row({ gap = 8, align = "center", justify = "space_between" }, {
       ui.row({ gap = 7, align = "center", flexGrow = 1 }, headerLeft),
-      ui.row({ gap = 2, align = "center" }, headerRight),
+      ui.row({ gap = 6, align = "center" }, headerRight),
     }),
   }
 
@@ -301,17 +305,25 @@ renderNow = function()
   end
 
   for _, item in ipairs(items) do
-    table.insert(children, buildOverlayItemCard(item))
+    table.insert(children, buildOverlayItemCard(item, isStacked))
   end
 
   local overflowCount = tonumber(ov.overflowCount) or 0
   if overflowCount > 0 then
-    table.insert(children, ui.label({
+    table.insert(children, ui.button({
+      key = "ov_more_panel",
       text = tr("overlay.more_count", { count = overflowCount }),
-      fontSize = 11,
-      fontWeight = "medium",
-      color = "on_surface_variant",
-      textAlign = "center",
+      glyph = "list-check",
+      glyphSize = 13,
+      variant = "outline",
+      controlSize = "sm",
+      onHover = onElementHover,
+      onClick = function()
+        if noctalia and noctalia.togglePanel then
+          noctalia.togglePanel(PANEL_ID)
+        end
+        sendCommand({ action = "dismiss_overlay" })
+      end,
     }))
   end
 
@@ -322,7 +334,7 @@ renderNow = function()
     borderWidth = 1,
     radius = 14,
     padding = 12,
-    gap = 9,
+    gap = 8,
     onHover = onElementHover,
   }, children))
 end

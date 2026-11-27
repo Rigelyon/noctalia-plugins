@@ -120,9 +120,9 @@
   "overlay": {
     "title": "Ticktalia Reminder",
     "snooze_15m": "Snooze 15m",
-    "open_panel": "Open Panel",
+    "open_panel": "Panel",
     "dismiss_all": "Dismiss all",
     "paused": "Paused",
-    "more_count": "+{count} more reminders"
+    "more_count": "View +{count} more in Panel"
   }
 }

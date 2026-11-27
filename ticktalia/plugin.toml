@@ -123,9 +123,9 @@ id = "reminder_overlay"
 entry = "overlay.luau"
 layer = "overlay"
 anchors = ["top", "right"]
-width = 390
+width = 380
 height = 0
-margins = { top = 16, right = 16 }
-exclusive_zone = -1
+margins = { top = 10, right = 14 }
+exclusive_zone = 0
 keyboard = "none"
 output = "focused"

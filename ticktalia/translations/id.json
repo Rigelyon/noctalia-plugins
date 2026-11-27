@@ -120,9 +120,9 @@
   "overlay": {
     "title": "Pengingat Ticktalia",
     "snooze_15m": "Tunda 15m",
-    "open_panel": "Buka Panel",
+    "open_panel": "Panel",
     "dismiss_all": "Tutup semua",
     "paused": "Dijeda",
-    "more_count": "+{count} pengingat lainnya"
+    "more_count": "Lihat +{count} lainnya di Panel"
   }
 }
