@@ -51,6 +51,10 @@
     "notification_sound": {
       "label": "Bunyikan suara pengingat",
       "description": "Putar suara notifikasi saat overlay pengingat muncul (menghormati DND dan pengaturan suara Noctalia)."
+    },
+    "custom_sound_path": {
+      "label": "File suara custom (opsional)",
+      "description": "Pilih file audio custom (.ogg, .oga, .wav, .flac, .mp3) untuk pengingat. Kosongkan untuk memakai suara tema sistem."
     }
   },
   "notify": {

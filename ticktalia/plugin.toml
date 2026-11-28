@@ -100,6 +100,14 @@ label_key = "settings.notification_sound.label"
 description_key = "settings.notification_sound.description"
 default = true
 
+[[setting]]
+key = "custom_sound_path"
+type = "file"
+label_key = "settings.custom_sound_path.label"
+description_key = "settings.custom_sound_path.description"
+default = ""
+visible_when = { key = "notification_sound", values = ["true"] }
+
 [[service]]
 id = "service"
 entry = "service.luau"

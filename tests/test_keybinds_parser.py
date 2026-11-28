@@ -261,7 +261,36 @@ class TestKeybindsParser(unittest.TestCase):
         self.assertTrue(tokens[2]["isPrimary"])
         self.assertIsNone(tokens[2]["sepAfter"])
 
-    def test_parse_key_tokens_neovim(self):
+    def test_parse_key_tokens_helix_sequences(self):
+        tokens, combo = parse_key_tokens("Space f")
+        self.assertEqual(combo, "Space f")
+        self.assertEqual(len(tokens), 2)
+        self.assertEqual(tokens[0]["text"], "SPACE")
+        self.assertEqual(tokens[0]["sepAfter"], " ")
+        self.assertFalse(tokens[0]["isPrimary"])
+        self.assertEqual(tokens[1]["text"], "F")
+        self.assertTrue(tokens[1]["isPrimary"])
+        self.assertIsNone(tokens[1]["sepAfter"])
+
+        # Test goto sequence
+        tokens_gd, _ = parse_key_tokens("g d")
+        self.assertEqual(len(tokens_gd), 2)
+        self.assertEqual(tokens_gd[0]["text"], "G")
+        self.assertEqual(tokens_gd[0]["sepAfter"], " ")
+        self.assertEqual(tokens_gd[1]["text"], "D")
+        self.assertTrue(tokens_gd[1]["isPrimary"])
+
+        # Test window chord
+        tokens_wv, _ = parse_key_tokens("CTRL + w, v")
+        self.assertEqual(len(tokens_wv), 3)
+        self.assertEqual(tokens_wv[0]["text"], "CTRL")
+        self.assertEqual(tokens_wv[0]["sepAfter"], "+")
+        self.assertEqual(tokens_wv[1]["text"], "W")
+        self.assertEqual(tokens_wv[1]["sepAfter"], ",")
+        self.assertEqual(tokens_wv[2]["text"], "V")
+        self.assertTrue(tokens_wv[2]["isPrimary"])
+
+    def test_parse_key_tokens_sequential(self):
         tokens, combo = parse_key_tokens("Leader f f")
         self.assertEqual(combo, "Leader f f")
         self.assertEqual(len(tokens), 3)

@@ -76,6 +76,7 @@ local function loadConfig()
     overlayPosition = ovPos,
     overlayDurationSeconds = ovDur,
     notificationSound = noctalia.getConfig("notification_sound") ~= false,
+    customSoundPath = noctalia.string.trim(tostring(noctalia.getConfig("custom_sound_path") or "")),
   }
 end
 
@@ -342,10 +343,31 @@ local function playNotificationChime()
       theme = configuredTheme
     end
   end
-  local soundPath = "/usr/share/sounds/" .. theme .. "/stereo/message-new-instant.oga"
+  local defaultSoundPath = "/usr/share/sounds/" .. theme .. "/stereo/message-new-instant.oga"
+
+  local usingCustom = false
+  local soundPath = defaultSoundPath
+  if cfg.customSoundPath ~= "" then
+    if not noctalia.fileExists or noctalia.fileExists(cfg.customSoundPath) then
+      soundPath = cfg.customSoundPath
+      usingCustom = true
+    else
+      noctalia.log("ticktalia: custom sound file not found, falling back to default theme sound: " .. cfg.customSoundPath)
+    end
+  end
 
   local function fallbackPlay()
-    if noctalia.runAsync then
+    if not noctalia.runAsync then
+      return
+    end
+    if usingCustom then
+      local expanded = noctalia.expandPath and noctalia.expandPath(soundPath) or soundPath
+      if not noctalia.commandExists or noctalia.commandExists("pw-play") then
+        noctalia.runAsync({ "pw-play", expanded })
+      elseif noctalia.commandExists("paplay") then
+        noctalia.runAsync({ "paplay", expanded })
+      end
+    else
       noctalia.runAsync({ "canberra-gtk-play", "-i", "message-new-instant" })
     end
   end
@@ -357,10 +379,13 @@ local function playNotificationChime()
     elseif soundLoadState == "fallback" and soundLoadedPath == soundPath then
       fallbackPlay()
       return
-    elseif soundLoadState ~= "loading" then
+    elseif soundLoadState ~= "loading" or soundLoadedPath ~= soundPath then
       soundLoadState = "loading"
       soundLoadedPath = soundPath
       local accepted = noctalia.sound.load("ticktalia_chime", soundPath, function(ok, _err)
+        if soundLoadedPath ~= soundPath then
+          return
+        end
         if ok then
           soundLoadState = "ready"
           noctalia.sound.play("ticktalia_chime")
@@ -1015,6 +1040,7 @@ end
 
 function onConfigChanged()
   local oldToken = cfg.apiToken
+  local oldCustomSound = cfg.customSoundPath
   local newCfg = loadConfig()
   cfg = newCfg
   configGeneration = configGeneration + 1
@@ -1024,6 +1050,11 @@ function onConfigChanged()
     authErrorNotified = false
     backoffSeconds = 0
     nextRetryAt = 0
+  end
+
+  if cfg.customSoundPath ~= oldCustomSound then
+    soundLoadState = "idle"
+    soundLoadedPath = ""
   end
 
   if #overlayQueue > 0 then

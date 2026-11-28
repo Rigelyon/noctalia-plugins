@@ -35,6 +35,7 @@ noctalia msg panel-toggle rigelyon/ticktalia:panel
 | `overlay_position` | `select` | `auto` | Screen anchor for the custom reminder overlay (`auto`, `top_right`, `top_center`, `bottom_right`, `bottom_left`). |
 | `overlay_duration_seconds` | `int` | `12` | Auto-dismiss timer in seconds for the custom overlay (`0` disables auto-dismiss). |
 | `notification_sound` | `bool` | `true` | Play a chime when reminders appear (respects Noctalia DND and shell sound settings). |
+| `custom_sound_path` | `file` | `""` | Optional custom audio file path; leave empty to use the active Noctalia sound theme. |
 
 ## IPC
 

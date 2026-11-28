@@ -51,6 +51,10 @@
     "notification_sound": {
       "label": "Play reminder chime",
       "description": "Play a notification sound when a reminder overlay appears (respects Noctalia DND and sound settings)."
+    },
+    "custom_sound_path": {
+      "label": "Custom sound file (optional)",
+      "description": "Choose a custom audio file (.ogg, .oga, .wav, .flac, .mp3) for reminders. Leave empty to use the system theme sound."
     }
   },
   "notify": {

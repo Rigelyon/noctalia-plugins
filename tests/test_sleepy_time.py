@@ -209,6 +209,10 @@ class TestSleepyTimeServiceLogic(unittest.TestCase):
     def test_ipc_implemented(self):
         self.assertIn("function onIpc(", self.service_code, "service.luau must implement onIpc")
 
+    def test_wake_jump_cancels_expired_timer_safely(self):
+        self.assertIn("lastTickTime", self.service_code, "service.luau must track lastTickTime to detect sleep clock jumps")
+        self.assertIn("notification.missed-sleep", self.service_code, "service.luau must notify when cancelling a timer missed during sleep")
+
 
 if __name__ == "__main__":
     unittest.main()

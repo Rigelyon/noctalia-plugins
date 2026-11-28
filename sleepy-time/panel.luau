@@ -6,6 +6,7 @@
 local uiState = {
     mode              = "countdown", -- "countdown" | "scheduled"
     selectedAction    = "lock",
+    mediaSubAction    = "pause",     -- "pause" | "stop"
     selectedMins      = 30,
     customDuration    = "30:00",
     targetTime        = "23:30",
@@ -19,6 +20,8 @@ local uiState = {
 
 local ACTIONS = {
     { id = "lock",           labelKey = "action.lock",           glyph = "lock" },
+    { id = "screen-off",     labelKey = "action.screen-off",     glyph = "device-desktop-off" },
+    { id = "media-control",  labelKey = "action.media-control",  glyph = "player-pause" },
     { id = "suspend",        labelKey = "action.suspend",        glyph = "moon" },
     { id = "shutdown",       labelKey = "action.shutdown",       glyph = "power" },
     { id = "reboot",         labelKey = "action.reboot",         glyph = "rotate" },
@@ -465,6 +468,30 @@ local function renderSetupView(presets: { any }, processList: { any }, isProcess
 
         table.insert(items, section(procTitle, ui.column({ gap = 8 }, procControls), clearButton))
 
+    elseif uiState.selectedAction == "media-control" then
+        table.insert(items, section(noctalia.tr("panel.media-label"), ui.row({ gap = 8, align = "center" }, {
+            ui.button({
+                text = noctalia.tr("panel.media-pause"),
+                glyph = "player-pause",
+                variant = if uiState.mediaSubAction == "pause" then "primary" else "ghost",
+                flexGrow = 1,
+                onClick = function()
+                    uiState.mediaSubAction = "pause"
+                    renderPanel()
+                end,
+            }),
+            ui.button({
+                text = noctalia.tr("panel.media-stop"),
+                glyph = "player-stop",
+                variant = if uiState.mediaSubAction == "stop" then "primary" else "ghost",
+                flexGrow = 1,
+                onClick = function()
+                    uiState.mediaSubAction = "stop"
+                    renderPanel()
+                end,
+            }),
+        })))
+
     elseif uiState.selectedAction == "custom-command" then
         table.insert(items, section(noctalia.tr("settings.custom_command.label"), ui.input({
             key = "custom-cmd-" .. uiState.inputKey,
@@ -492,6 +519,8 @@ local function renderSetupView(presets: { any }, processList: { any }, isProcess
                     elseif uiState.procSearchQuery ~= "" then
                         target = noctalia.string.trim(uiState.procSearchQuery)
                     end
+                elseif act == "media-control" then
+                    target = uiState.mediaSubAction
                 elseif act == "custom-command" then
                     target = uiState.customCmdText
                 end
@@ -539,11 +568,15 @@ local function renderActiveView(state: any)
     local pctText = string.format("%d%%", math.floor(progressRatio * 100))
 
     local accentColor = if isWarning then "error" elseif isPaused then "warning" else "primary"
-    local actName = noctalia.tr("action." .. (state.action or "lock"))
     local actionTarget = state.actionTarget or ""
+    local actName = if state.action == "media-control"
+        then noctalia.tr(if actionTarget == "stop" then "action.media-stop" else "action.media-pause")
+        else noctalia.tr("action." .. (state.action or "lock"))
 
     local actGlyph = "moon"
     if state.action == "lock" then actGlyph = "lock"
+    elseif state.action == "screen-off" then actGlyph = "device-desktop-off"
+    elseif state.action == "media-control" then actGlyph = if actionTarget == "stop" then "player-stop" else "player-pause"
     elseif state.action == "suspend" then actGlyph = "moon"
     elseif state.action == "shutdown" then actGlyph = "power"
     elseif state.action == "reboot" then actGlyph = "rotate"
@@ -559,7 +592,7 @@ local function renderActiveView(state: any)
     -- Calculate estimated finish time
     local finishTimeStr = os.date("%H:%M", os.time() + secsLeft)
     local subInfoText = "Ends at " .. finishTimeStr
-    if actionTarget ~= "" then
+    if actionTarget ~= "" and state.action ~= "media-control" then
         local targetSummary = if state.action == "kill-process"
             then formatTargetSummary(actionTarget, 2)
             else actionTarget
@@ -763,6 +796,10 @@ function onOpen(_context)
                 local _, list = parseProcessSet(state.actionTarget)
                 uiState.selectedProcesses = list
                 uiState.procSearchQuery = ""
+            elseif state.action == "media-control" then
+                if state.actionTarget == "pause" or state.actionTarget == "stop" then
+                    uiState.mediaSubAction = state.actionTarget
+                end
             elseif state.action == "custom-command" then
                 uiState.customCmdText = state.actionTarget
             end

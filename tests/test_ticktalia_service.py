@@ -38,7 +38,10 @@ local _errors = {{}}
 local _toggledPanels = {{}}
 local _httpCalls = {{}}
 local _layerCalls = {{}}
+local _soundLoads = {{}}
 local _soundPlays = {{}}
+local _soundLoadOk = true
+local _existingFiles = {{}}
 local _runAsyncCalls = {{}}
 local _dndStatus = "off"
 local _shellSettings = {{
@@ -204,11 +207,20 @@ noctalia = {{
     }},
     sound = {{
         load = function(name, path, cb)
-            if cb then cb(true, nil) end
+            table.insert(_soundLoads, path)
+            if cb then cb(_soundLoadOk, _soundLoadOk and nil or "decode error") end
             return true
         end,
         play = function(name) table.insert(_soundPlays, name) end,
     }},
+    fileExists = function(p)
+        if next(_existingFiles) ~= nil then
+            return _existingFiles[p] == true
+        end
+        return true
+    end,
+    expandPath = function(p) return (p:gsub("^~", "/home/user")) end,
+    commandExists = function(cmd) return cmd == "pw-play" end,
     runAsync = function(cmd, cb)
         table.insert(_runAsyncCalls, cmd)
         if type(cmd) == "table" and cmd[3] == "notification-dnd-status" and cb then
@@ -436,6 +448,42 @@ print(tostring(_state["ticktalia.overlay"].visible), _state["ticktalia.overlay"]
             self.assertEqual(lines[2], "false")
             self.assertEqual(lines[3], "false")
             self.assertEqual(lines[4], "true\ttask2")
+
+    def test_custom_sound_path_and_fallback_playback(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out = run_service_scenario(
+                f"""
+_config.api_token = "valid-token"
+_config.notification_sound = true
+_config.custom_sound_path = "~/Sounds/custom.ogg"
+_existingFiles["~/Sounds/custom.ogg"] = true
+dofile({json.dumps(SERVICE_LUAU)})
+
+onIpc("test-overlay")
+print(_soundLoads[1], #_soundPlays)
+
+-- Switch to an unsupported format (e.g. mp3 where noctalia.sound.load fails) -> falls back to pw-play
+_soundLoadOk = false
+_config.custom_sound_path = "~/Sounds/alert.mp3"
+_existingFiles["~/Sounds/alert.mp3"] = true
+onConfigChanged()
+onIpc("test-overlay")
+local lastAsync = _runAsyncCalls[#_runAsyncCalls]
+print(_soundLoads[2], type(lastAsync) == "table" and lastAsync[1] or "", type(lastAsync) == "table" and lastAsync[2] or "")
+
+-- Missing file falls back cleanly to default system theme sound
+_soundLoadOk = true
+_config.custom_sound_path = "~/Sounds/missing.ogg"
+onConfigChanged()
+onIpc("test-overlay")
+print(_soundLoads[3])
+""",
+                tmpdir,
+            )
+            lines = out.splitlines()
+            self.assertEqual(lines[0], "~/Sounds/custom.ogg\t1")
+            self.assertEqual(lines[1], "~/Sounds/alert.mp3\tpw-play\t/home/user/Sounds/alert.mp3")
+            self.assertEqual(lines[2], "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga")
 
 
 if __name__ == "__main__":

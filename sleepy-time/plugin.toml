@@ -17,7 +17,7 @@ type = "select"
 label_key = "settings.default_action.label"
 description_key = "settings.default_action.description"
 default = "lock"
-options = [{ value = "lock", label_key = "action.lock" }, { value = "suspend", label_key = "action.suspend" }, { value = "shutdown", label_key = "action.shutdown" }, { value = "reboot", label_key = "action.reboot" }, { value = "logout", label_key = "action.logout" }, { value = "kill-process", label_key = "action.kill-process" }, { value = "custom-command", label_key = "action.custom-command" }]
+options = [{ value = "lock", label_key = "action.lock" }, { value = "screen-off", label_key = "action.screen-off" }, { value = "media-control", label_key = "action.media-control" }, { value = "suspend", label_key = "action.suspend" }, { value = "shutdown", label_key = "action.shutdown" }, { value = "reboot", label_key = "action.reboot" }, { value = "logout", label_key = "action.logout" }, { value = "kill-process", label_key = "action.kill-process" }, { value = "custom-command", label_key = "action.custom-command" }]
 
 [[setting]]
 key = "default_duration"
@@ -27,6 +27,13 @@ description_key = "settings.default_duration.description"
 default = 30
 min = 1
 max = 480
+
+[[setting]]
+key = "inhibit_idle"
+type = "bool"
+label_key = "settings.inhibit_idle.label"
+description_key = "settings.inhibit_idle.description"
+default = true
 
 [[setting]]
 key = "warning_enabled"
@@ -49,6 +56,27 @@ key = "lock_command"
 type = "string"
 label_key = "settings.lock_command.label"
 description_key = "settings.lock_command.description"
+default = ""
+
+[[setting]]
+key = "screen_off_command"
+type = "string"
+label_key = "settings.screen_off_command.label"
+description_key = "settings.screen_off_command.description"
+default = ""
+
+[[setting]]
+key = "media_pause_command"
+type = "string"
+label_key = "settings.media_pause_command.label"
+description_key = "settings.media_pause_command.description"
+default = ""
+
+[[setting]]
+key = "media_stop_command"
+type = "string"
+label_key = "settings.media_stop_command.label"
+description_key = "settings.media_stop_command.description"
 default = ""
 
 [[setting]]

@@ -78,6 +78,8 @@ class TestTicktaliaManifest(unittest.TestCase):
         self.assertEqual(settings["overlay_duration_seconds"]["default"], 12)
         self.assertEqual(settings["notification_sound"]["type"], "bool")
         self.assertTrue(settings["notification_sound"]["default"])
+        self.assertEqual(settings["custom_sound_path"]["type"], "file")
+        self.assertEqual(settings["custom_sound_path"]["default"], "")
 
         for setting in manifest.get("setting", []):
             for key_field in ("label_key", "description_key"):

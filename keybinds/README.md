@@ -39,7 +39,7 @@ hl.bind("SUPER + F1", hl.dsp.exec_cmd("noctalia msg panel-toggle rigelyon/keybin
 - **Physical `<kbd>` Visual Styling**: Displays modifier combinations (`SUPER`, `CTRL`, `ALT`, `SHIFT`) and special keys formatted like physical mechanical keyboard keys.
 - **Instant Multi-Word Search**: Filter shortcuts by description, key name, or category in real-time.
 - **Click to Copy & Tooltip Preview**: Click any shortcut card to instantly copy the key combination string to clipboard, or hover to view full unclipped description and key combo.
-- **Decoupled Custom Registry**: Includes built-in presets for Kitty Terminal, Shell CLI, and Neovim stored in `~/.local/state/noctalia/plugins/data/rigelyon/keybinds/custom_keybinds.json`.
+- **Decoupled Custom Registry**: Includes built-in presets for Kitty Terminal, Shell CLI, and Helix stored in `~/.local/state/noctalia/plugins/data/rigelyon/keybinds/custom_keybinds.json`.
 
 ### Managing Custom Keybinds
 

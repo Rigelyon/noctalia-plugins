@@ -1,0 +1,207 @@
+{
+  "action": {
+    "custom-command": "Perintah Kustom",
+    "kill-process": "Hentikan Proses",
+    "lock": "Kunci Layar",
+    "logout": "Keluar Sesi",
+    "media-control": "Media (Jeda/Hentikan)",
+    "media-pause": "Jeda Media",
+    "media-stop": "Hentikan Media",
+    "reboot": "Mulai Ulang",
+    "screen-off": "Matikan Layar",
+    "shutdown": "Matikan Komputer",
+    "suspend": "Tidur (Suspend)"
+  },
+  "button": {
+    "add-time": "+5m",
+    "cancel": "Batal",
+    "pause": "Jeda",
+    "resume": "Lanjut",
+    "start": "Mulai Pengatur Waktu",
+    "subtract-time": "−5m"
+  },
+  "mode": {
+    "countdown": "Hitung Mundur",
+    "scheduled": "Pada Waktu"
+  },
+  "notification": {
+    "cancelled": "Pengatur waktu dibatalkan",
+    "executed": "Aksi dijalankan: {action}",
+    "missed-sleep": "Pengatur waktu terlewat saat sistem tidur ({action} dibatalkan)",
+    "warning-early": "⏳ {action} dalam {time}",
+    "warning-final": "🔴 {action} dalam {time}!",
+    "warning-mid": "⚠️ {action} dalam {time}"
+  },
+  "panel": {
+    "action-label": "Aksi yang dijalankan",
+    "custom-duration": "Durasi Kustom",
+    "custom-duration-placeholder": "cth. 45 atau 1:30:00",
+    "duration-header": "Atur Pengatur Waktu",
+    "media-label": "Aksi Media",
+    "media-pause": "Jeda",
+    "media-stop": "Hentikan",
+    "mode-label": "Mode Waktu",
+    "process-empty": "Tidak ada aplikasi pengguna yang berjalan",
+    "process-label": "Target Proses",
+    "process-loading": "Memuat aplikasi yang berjalan...",
+    "quick-timers": "Pilihan Cepat",
+    "running-subtitle": "Pengatur Waktu Aktif",
+    "setup-subtitle": "Atur pengatur waktu tidur atau jadwalkan aksi sistem",
+    "target-time": "Waktu Target (24 jam)",
+    "target-time-placeholder": "JJ:MM (cth. 23:30)",
+    "time-preview": "Berjalan dalam {time}",
+    "time-preview-tomorrow": "Berjalan besok dalam {time}",
+    "title": "Sleepy Time"
+  },
+  "settings": {
+    "active_color": {
+      "description": "Warna widget saat hitung mundur aktif",
+      "label": "Warna Aktif"
+    },
+    "color": {
+      "description": "Warna aksen untuk widget desktop",
+      "label": "Warna Aksen"
+    },
+    "compact_mode": {
+      "description": "Gunakan tata letak ringkas satu baris untuk widget desktop",
+      "label": "Tata Letak Ringkas"
+    },
+    "custom_command": {
+      "description": "Perintah shell yang dijalankan saat aksi 'Perintah Kustom' dipilih",
+      "label": "Perintah Kustom"
+    },
+    "default_action": {
+      "description": "Aksi default yang dipilih terlebih dahulu saat membuka panel pengaturan",
+      "label": "Aksi Default"
+    },
+    "default_duration": {
+      "description": "Durasi default dalam menit untuk pengatur waktu baru",
+      "label": "Durasi Default (menit)"
+    },
+    "display_mode": {
+      "description": "Tata letak tampilan konten di bilah status",
+      "label": "Mode Tampilan Bilah",
+      "options": {
+        "detailed": "Ikon, Waktu & Aksi",
+        "icon_and_time": "Ikon & Waktu",
+        "time_only": "Hanya Waktu"
+      }
+    },
+    "font_size": {
+      "description": "Ukuran font teks hitung mundur di desktop",
+      "label": "Ukuran Font Pengatur Waktu"
+    },
+    "idle_icon": {
+      "description": "Ikon yang ditampilkan pada bilah status saat tidak ada pengatur waktu aktif",
+      "label": "Ikon Saat Diam",
+      "options": {
+        "bed": "Tempat Tidur",
+        "clock": "Jam",
+        "hourglass": "Jam Pasir",
+        "moon-stars": "Bulan & Bintang",
+        "power": "Daya"
+      }
+    },
+    "idle_text": {
+      "description": "Teks yang ditampilkan pada widget bilah status saat tidak ada pengatur waktu aktif",
+      "label": "Tampilan Teks Saat Diam",
+      "options": {
+        "next-action": "Aksi Terpilih",
+        "none": "Hanya Ikon",
+        "plugin-name": "Nama Plugin"
+      }
+    },
+    "inhibit_idle": {
+      "description": "Cegah suspensi otomatis sistem saat pengatur waktu hitung mundur sedang berjalan",
+      "label": "Cegah Tidur Otomatis"
+    },
+    "lock_command": {
+      "description": "Perintah kustom untuk mengunci layar (biarkan kosong untuk deteksi otomatis)",
+      "label": "Timpa Perintah Kunci Layar"
+    },
+    "logout_command": {
+      "description": "Perintah kustom untuk keluar sesi (biarkan kosong untuk deteksi otomatis)",
+      "label": "Timpa Perintah Keluar Sesi"
+    },
+    "media_pause_command": {
+      "description": "Perintah kustom untuk jeda media (biarkan kosong untuk playerctl/noctalia)",
+      "label": "Timpa Perintah Jeda Media"
+    },
+    "media_stop_command": {
+      "description": "Perintah kustom untuk hentikan media (biarkan kosong untuk playerctl/noctalia)",
+      "label": "Timpa Perintah Hentikan Media"
+    },
+    "paused_color": {
+      "description": "Warna widget saat pengatur waktu dijeda",
+      "label": "Warna Dijeda"
+    },
+    "quick_timers": {
+      "description": "Daftar pilihan durasi cepat yang dipisahkan koma dalam menit",
+      "label": "Pilihan Cepat"
+    },
+    "reboot_command": {
+      "description": "Perintah kustom untuk mulai ulang (biarkan kosong untuk systemctl/loginctl)",
+      "label": "Timpa Perintah Mulai Ulang"
+    },
+    "screen_off_command": {
+      "description": "Perintah kustom untuk mematikan layar (biarkan kosong untuk deteksi otomatis)",
+      "label": "Timpa Perintah Matikan Layar"
+    },
+    "show_action_icon": {
+      "description": "Tampilkan ikon aksi tertentu alih-alih ikon bulan saat hitung mundur",
+      "label": "Tampilkan Ikon Aksi"
+    },
+    "show_action_label": {
+      "description": "Tampilkan label teks nama aksi yang dipilih di widget desktop",
+      "label": "Tampilkan Label Aksi"
+    },
+    "show_controls": {
+      "description": "Tampilkan tombol kontrol cepat (+5m, jeda, batal) di desktop",
+      "label": "Tampilkan Tombol Kontrol"
+    },
+    "show_countdown_text": {
+      "description": "Tampilkan teks sisa waktu di sebelah ikon bilah status",
+      "label": "Tampilkan Teks Hitung Mundur"
+    },
+    "show_finish_time": {
+      "description": "Tampilkan perkiraan waktu selesai di desktop",
+      "label": "Tampilkan Waktu Selesai"
+    },
+    "show_percentage": {
+      "description": "Tampilkan persentase sisa waktu di desktop",
+      "label": "Tampilkan Persentase"
+    },
+    "show_progress": {
+      "description": "Tampilkan bilah kemajuan visual di widget desktop",
+      "label": "Tampilkan Bilah Kemajuan"
+    },
+    "show_progress_bar": {
+      "description": "Tampilkan bilah kemajuan tipis di dalam bilah status",
+      "label": "Tampilkan Bilah Kemajuan Bar"
+    },
+    "show_when_idle": {
+      "description": "Tetap tampilkan widget saat tidak ada pengatur waktu yang aktif",
+      "label": "Tampilkan Saat Diam"
+    },
+    "shutdown_command": {
+      "description": "Perintah kustom untuk mematikan sistem (biarkan kosong untuk systemctl/loginctl)",
+      "label": "Timpa Perintah Matikan Sistem"
+    },
+    "suspend_command": {
+      "description": "Perintah kustom untuk suspensi sistem (biarkan kosong untuk systemctl/loginctl)",
+      "label": "Timpa Perintah Suspensi"
+    },
+    "warning_color": {
+      "description": "Warna widget saat mendekati waktu eksekusi",
+      "label": "Warna Peringatan"
+    },
+    "warning_enabled": {
+      "description": "Kirim notifikasi peringatan bertahap sebelum mengeksekusi aksi",
+      "label": "Aktifkan Notifikasi Peringatan"
+    },
+    "warning_seconds": {
+      "description": "Jumlah detik sebelum waktu habis untuk mulai mengirim notifikasi",
+      "label": "Detik Peringatan"
+    }
+  }
+}

@@ -4,7 +4,11 @@
     "kill-process": "Kill Process",
     "lock": "Lock Screen",
     "logout": "Log Out",
+    "media-control": "Media (Pause/Stop)",
+    "media-pause": "Pause Media",
+    "media-stop": "Stop Media",
     "reboot": "Reboot",
+    "screen-off": "Screen Off",
     "shutdown": "Shutdown",
     "suspend": "Suspend"
   },
@@ -23,6 +27,7 @@
   "notification": {
     "cancelled": "Timer cancelled",
     "executed": "Action executed: {action}",
+    "missed-sleep": "Timer missed while asleep ({action} cancelled)",
     "warning-early": "⏳ {action} in {time}",
     "warning-final": "🔴 {action} in {time}!",
     "warning-mid": "⚠️ {action} in {time}"
@@ -32,6 +37,9 @@
     "custom-duration": "Custom Duration",
     "custom-duration-placeholder": "e.g. 45 or 1:30:00",
     "duration-header": "Timer Setup",
+    "media-label": "Media Action",
+    "media-pause": "Pause",
+    "media-stop": "Stop",
     "mode-label": "Timer Mode",
     "process-empty": "No running user apps found",
     "process-label": "Target Process",
@@ -83,6 +91,10 @@
         "plugin-name": "Plugin Name"
       }
     },
+    "inhibit_idle": {
+      "description": "Prevent system auto-suspend while a countdown timer is running",
+      "label": "Prevent Auto-Sleep"
+    },
     "lock_command": {
       "description": "Custom command to lock screen (leave empty for auto-detect)",
       "label": "Lock Command Override"
@@ -90,6 +102,14 @@
     "logout_command": {
       "description": "Custom command to log out (leave empty for auto-detect)",
       "label": "Log Out Command Override"
+    },
+    "media_pause_command": {
+      "description": "Custom command to pause media (leave empty for playerctl/noctalia)",
+      "label": "Media Pause Command Override"
+    },
+    "media_stop_command": {
+      "description": "Custom command to stop media (leave empty for playerctl/noctalia)",
+      "label": "Media Stop Command Override"
     },
     "paused_color": {
       "description": "Color of the widget when timer is paused",
@@ -102,6 +122,10 @@
     "reboot_command": {
       "description": "Custom command to reboot (leave empty for systemctl/loginctl)",
       "label": "Reboot Command Override"
+    },
+    "screen_off_command": {
+      "description": "Custom command to turn off screen (leave empty for auto-detect)",
+      "label": "Screen Off Command Override"
     },
     "show_action_icon": {
       "description": "Show action-specific icon instead of moon icon during countdown",

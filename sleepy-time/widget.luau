@@ -32,6 +32,8 @@ end
 
 local function getActionGlyph(action: string?): string
     if action == "lock" then return "lock"
+    elseif action == "screen-off" then return "device-desktop-off"
+    elseif action == "media-control" then return "player-pause"
     elseif action == "suspend" then return "moon"
     elseif action == "shutdown" then return "power"
     elseif action == "reboot" then return "rotate"
@@ -128,7 +130,9 @@ local function renderWidget()
         end
 
         local timeText = state.formattedTime or "00:00"
-        local actName = noctalia.tr("action." .. (state.action or "lock"))
+        local actName = if state.action == "media-control"
+            then noctalia.tr(if state.actionTarget == "stop" then "action.media-stop" else "action.media-pause")
+            else noctalia.tr("action." .. (state.action or "lock"))
         local statusName = if isWarning then noctalia.tr("status.warning")
                            elseif isPaused then noctalia.tr("status.paused")
                            else noctalia.tr("status.running")
@@ -179,6 +183,7 @@ local function renderWidget()
             }))
             local targetShort = if state.action == "kill-process"
                 then formatTargetSummary(state.actionTarget, 1)
+                elseif state.action == "media-control" then ""
                 else (state.actionTarget or "")
             if targetShort ~= "" and string.len(targetShort) > 14 then
                 targetShort = string.sub(targetShort, 1, 12) .. "…"
@@ -222,10 +227,6 @@ function onRightClick()
 end
 
 function onConfigChanged()
-    renderWidget()
-end
-
-function update()
     renderWidget()
 end
 

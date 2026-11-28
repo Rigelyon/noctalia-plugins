@@ -84,7 +84,9 @@ local function renderDesktop()
             accentColor = cfg.pausedColor
         end
 
-        local actName = noctalia.tr("action." .. (state.action or "lock"))
+        local actName = if state.action == "media-control"
+            then noctalia.tr(if state.actionTarget == "stop" then "action.media-stop" else "action.media-pause")
+            else noctalia.tr("action." .. (state.action or "lock"))
         local glyphName = if isWarning then "alert-triangle" elseif isPaused then "clock-pause" else "moon-stars"
         local timeText = state.formattedTime or "00:00"
         local finishTimeStr = os.date("%H:%M", os.time() + secsLeft)
@@ -284,10 +286,6 @@ end
 -- ── Callbacks & Watches ──────────────────────────────────────────────────────
 
 function onConfigChanged()
-    renderDesktop()
-end
-
-function update()
     renderDesktop()
 end
 
