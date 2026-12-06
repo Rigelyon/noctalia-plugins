@@ -1,0 +1,20 @@
+{
+  "settings": {
+    "hide_when_empty": {
+      "label": "Hide bar widget when empty",
+      "description": "Hide the Zapstash bar icon when there are zero unread captured messages."
+    },
+    "show_unread_count": {
+      "label": "Show unread count in bar",
+      "description": "Display the unread message count next to the bar icon. Disable to show the icon only without any numbers."
+    },
+    "max_messages_per_thread": {
+      "label": "Max messages per thread",
+      "description": "Maximum number of captured notifications retained per sender or group thread (10 to 200)."
+    },
+    "app_filter": {
+      "label": "Notification app filter",
+      "description": "Case-insensitive substring matched against D-Bus app_name, desktop-entry hint, or app_icon."
+    }
+  }
+}

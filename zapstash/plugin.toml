@@ -1,0 +1,59 @@
+id = "rigelyon/zapstash"
+name = "Zapstash"
+version = "1.0.0"
+plugin_api = 28
+author = "rigelyon"
+license = "MIT"
+dependencies = ["python3"]
+tags = ["bar", "panel", "service", "privacy", "productivity", "utility"]
+icon = "message-circle"
+description = "Passively archive ZapFast WhatsApp notifications and read messages locally without sending read receipts."
+
+[[setting]]
+key = "hide_when_empty"
+type = "bool"
+label_key = "settings.hide_when_empty.label"
+description_key = "settings.hide_when_empty.description"
+default = true
+
+[[setting]]
+key = "show_unread_count"
+type = "bool"
+label_key = "settings.show_unread_count.label"
+description_key = "settings.show_unread_count.description"
+default = true
+
+[[setting]]
+key = "max_messages_per_thread"
+type = "int"
+label_key = "settings.max_messages_per_thread.label"
+description_key = "settings.max_messages_per_thread.description"
+default = 50
+min = 10
+max = 200
+step = 10
+
+[[setting]]
+key = "app_filter"
+type = "string"
+label_key = "settings.app_filter.label"
+description_key = "settings.app_filter.description"
+default = "zapfast"
+
+[[service]]
+id = "service"
+entry = "service.luau"
+
+[[widget]]
+id = "widget"
+entry = "widget.luau"
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+placement = "attached"
+position = "auto"
+open_near_click = true
+width = 440
+height = 580
+dismiss_on_outside_click = true

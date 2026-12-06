@@ -146,3 +146,16 @@ icon = "checkbox"
 description = "TickTick task reminders, desktop notifications with quick-complete actions, bar counter, and task list panel."
 plugin_api = 56
 tags = ["productivity", "utility", "bar", "panel", "service"]
+
+[[plugin]]
+id = "rigelyon/zapstash"
+name = "Zapstash"
+version = "1.0.0"
+updated_at = 1796108700
+added_at = 1796108700
+author = "rigelyon"
+license = "MIT"
+icon = "message-circle"
+description = "Passively archive ZapFast WhatsApp notifications and read messages locally without sending read receipts."
+plugin_api = 28
+tags = ["bar", "panel", "service", "privacy", "productivity", "utility"]
