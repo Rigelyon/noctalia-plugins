@@ -1,0 +1,345 @@
+{
+  "settings": {
+    "region_backend": {
+      "label": "Region: Selector backend",
+      "description": "Use the Quickshell shader selector or fall back directly to slurp for interactive area selection.",
+      "options": {
+        "quickshell": "Quickshell (Shader + Freeze)",
+        "slurp": "Slurp"
+      }
+    },
+    "quickshell_selector_path": {
+      "label": "Region: Custom selector QML",
+      "description": "Optional path to a custom region-selector.qml. Leave empty to use the selector bundled inside this plugin."
+    },
+    "screenshot_freeze": {
+      "label": "Screenshot: Freeze screen on area capture",
+      "description": "Capture an instant uncompressed frame before opening the region selector and crop from it."
+    },
+    "screenshot_dir": {
+      "label": "Screenshot: Save folder",
+      "description": "Folder where saved screenshots and annotated outputs are stored."
+    },
+    "screenshot_filename_pattern": {
+      "label": "Screenshot: Filename pattern",
+      "description": "strftime pattern (without extension) for saved screenshot files."
+    },
+    "screenshot_auto_save": {
+      "label": "Screenshot: Auto-save fullscreen & window",
+      "description": "Automatically write fullscreen and active window captures to disk in addition to copying to clipboard."
+    },
+    "screenshot_area_auto_save": {
+      "label": "Screenshot: Auto-save area captures",
+      "description": "Automatically save area screenshots to disk. When off, area captures go to clipboard with a Save action."
+    },
+    "screenshot_editor": {
+      "label": "Screenshot: Annotation editor",
+      "description": "Executable used to annotate or view captured screenshots (e.g. satty)."
+    },
+    "ocr_languages": {
+      "label": "OCR: Tesseract languages",
+      "description": "Tesseract language codes joined by plus signs (for example eng+ind)."
+    },
+    "ocr_preprocess": {
+      "label": "OCR: Preprocess with ImageMagick",
+      "description": "Convert captures to grayscale, normalize contrast, and sharpen with ImageMagick before running Tesseract."
+    },
+    "ocr_auto_copy": {
+      "label": "OCR: Auto-copy extracted text",
+      "description": "Place extracted OCR text into the clipboard automatically."
+    },
+    "ocr_open_result": {
+      "label": "OCR: After extraction",
+      "description": "Action taken automatically when OCR finishes extracting text.",
+      "options": {
+        "none": "Notify only",
+        "panel": "Open Screen Toolkit panel",
+        "editor": "Open text in editor"
+      }
+    },
+    "ocr_editor_command": {
+      "label": "OCR: Text editor command",
+      "description": "Command used to open extracted OCR text files (e.g. kitty -e micro)."
+    },
+    "qr_auto_copy": {
+      "label": "QR: Auto-copy decoded text",
+      "description": "Copy decoded QR code text or URLs to the clipboard automatically."
+    },
+    "qr_open_url": {
+      "label": "QR: URL handling",
+      "description": "Choose whether detected HTTP/HTTPS URLs trigger a notification action, auto-open, or open the panel.",
+      "options": {
+        "notify": "Notify with Open URL action",
+        "auto": "Open URL automatically",
+        "panel": "Open Screen Toolkit panel"
+      }
+    },
+    "record_dir": {
+      "label": "Record: Save folder",
+      "description": "Folder where screen recordings and saved replay clips are written."
+    },
+    "record_filename_pattern": {
+      "label": "Record: Filename pattern",
+      "description": "strftime pattern (without extension) for recorded video files."
+    },
+    "record_fps": {
+      "label": "Record: Frame rate (FPS)",
+      "description": "Target video frame rate passed to gpu-screen-recorder (1-240)."
+    },
+    "record_video_codec": {
+      "label": "Record: Video codec",
+      "description": "Codec passed to gpu-screen-recorder. Auto lets gpu-screen-recorder choose the optimal hardware codec.",
+      "options": {
+        "auto": "Auto",
+        "h264": "H.264",
+        "hevc": "HEVC (H.265)",
+        "av1": "AV1",
+        "vp8": "VP8",
+        "vp9": "VP9"
+      }
+    },
+    "record_quality": {
+      "label": "Record: Video quality",
+      "description": "Encoding quality preset for gpu-screen-recorder.",
+      "options": {
+        "medium": "Medium",
+        "high": "High",
+        "very_high": "Very High",
+        "ultra": "Ultra"
+      }
+    },
+    "record_container": {
+      "label": "Record: Container format",
+      "description": "Output video container format.",
+      "options": {
+        "mp4": "MP4",
+        "mkv": "MKV"
+      }
+    },
+    "record_audio_source": {
+      "label": "Record: Audio source",
+      "description": "Audio streams included in recordings and replay buffers.",
+      "options": {
+        "both": "System Audio + Microphone",
+        "default_output": "System Audio Only",
+        "default_input": "Microphone Only",
+        "none": "No Audio"
+      }
+    },
+    "record_audio_codec": {
+      "label": "Record: Audio codec",
+      "description": "Audio codec used when audio capture is enabled.",
+      "options": {
+        "aac": "AAC",
+        "opus": "Opus",
+        "flac": "FLAC"
+      }
+    },
+    "record_mute_mic_on_start": {
+      "label": "Record: Mute mic on start",
+      "description": "Automatically mute the microphone when recording starts without altering pre-recording muted state, and restore unmuted mics when stopped."
+    },
+    "record_show_cursor": {
+      "label": "Record: Include cursor",
+      "description": "Include the mouse cursor in recorded videos."
+    },
+    "record_copy_to_clipboard": {
+      "label": "Record: Copy saved URI",
+      "description": "Copy the file:// URI of finished recordings and saved replays to the clipboard."
+    },
+    "record_replay_duration": {
+      "label": "Record: Replay buffer (seconds)",
+      "description": "Rolling replay buffer window length in seconds (5-3600)."
+    },
+    "record_overlay_enabled": {
+      "label": "Record: Overlay & control pill",
+      "description": "Display the dimmed region cutout and floating control pill while recording or replaying."
+    },
+    "record_pill_position": {
+      "label": "Record: Fullscreen pill corner",
+      "description": "Fallback screen corner or edge for the floating control pill when recording fullscreen or tight regions.",
+      "options": {
+        "bottom_right": "Bottom Right",
+        "bottom_left": "Bottom Left",
+        "top_right": "Top Right",
+        "top_center": "Top Center"
+      }
+    },
+    "hide_widget_when_idle": {
+      "label": "UI: Hide bar widget when idle",
+      "description": "Only show the Screen Toolkit bar widget while recording, replaying, or running a capture."
+    },
+    "toast_style": {
+      "label": "UI: Notification toast style",
+      "description": "Choose between Screen Toolkit's custom preview overlay toast, Noctalia's system notification, or both.",
+      "options": {
+        "custom": "Custom Overlay (with Preview)",
+        "system": "System Notification",
+        "both": "Both"
+      }
+    },
+    "toast_position": {
+      "label": "UI: Toast screen position",
+      "description": "Corner or edge where the custom toast overlay appears. Auto follows Noctalia's notification position.",
+      "options": {
+        "auto": "Follow Noctalia",
+        "top_right": "Top Right",
+        "top_center": "Top Center",
+        "bottom_right": "Bottom Right",
+        "bottom_left": "Bottom Left"
+      }
+    },
+    "toast_duration_seconds": {
+      "label": "UI: Toast auto-hide (seconds)",
+      "description": "Seconds before the custom toast overlay closes automatically (0 keeps it open until dismissed)."
+    },
+    "toast_enable_screenshot": {
+      "label": "UI: Toast for screenshots",
+      "description": "Show notification toast when screenshots are captured or saved."
+    },
+    "toast_enable_ocr": {
+      "label": "UI: Toast for OCR scan",
+      "description": "Show notification toast when an OCR scan finishes."
+    },
+    "toast_enable_qr": {
+      "label": "UI: Toast for QR scan",
+      "description": "Show notification toast when a QR code scan finishes."
+    },
+    "toast_enable_recording": {
+      "label": "UI: Toast for screen recording",
+      "description": "Show notification toast when a screen recording finishes saving."
+    },
+    "toast_enable_replay": {
+      "label": "UI: Toast for instant replay",
+      "description": "Show notification toast when an instant replay clip finishes saving or stops."
+    },
+    "history_limit": {
+      "label": "UI: History item limit",
+      "description": "Maximum number of recent screenshots, OCR scans, QR codes, and recordings kept in panel history."
+    }
+  },
+  "notify": {
+    "cancelled_title": "Cancelled",
+    "cancelled_body": "Area selection cancelled.",
+    "busy_title": "Screen Toolkit busy",
+    "busy_body": "Another capture or region selection is already in progress.",
+    "screenshot_taken_title": "Screenshot Taken",
+    "screenshot_taken_clipboard": "Copied to clipboard without saving to file.",
+    "screenshot_saved_title": "Screenshot Saved",
+    "screenshot_deleted_title": "File Deleted",
+    "screenshot_deleted_body": "The saved file was deleted.",
+    "screenshot_failed_title": "Screenshot Failed",
+    "screenshot_failed_body": "Could not capture the requested screenshot.",
+    "no_active_window": "No active window found.",
+    "ocr_processing_title": "OCR Scan",
+    "ocr_processing_body": "Extracting text from selected area...",
+    "ocr_empty_title": "No Text Found",
+    "ocr_empty_body": "No text was detected in the selected area.",
+    "ocr_done_title": "Text Extracted",
+    "ocr_done_copied": "Copied to clipboard.",
+    "ocr_failed_title": "OCR Scan Failed",
+    "qr_empty_title": "No QR Code",
+    "qr_empty_body": "Could not detect any QR code in the selected area.",
+    "qr_done_title": "QR Code Detected",
+    "qr_failed_title": "QR Scan Failed",
+    "record_started_title": "Recording Started",
+    "record_started_body": "Mode: {mode}",
+    "record_saved_title": "Recording Saved",
+    "record_failed_title": "Recording Failed",
+    "record_stopped_early": "gpu-screen-recorder exited unexpectedly. Check logs in ~/.local/state/noctalia/screen_toolkit.",
+    "record_missing": "gpu-screen-recorder is not installed (native or flatpak).",
+    "replay_started_title": "Instant Replay Started",
+    "replay_started_body": "Buffering last {seconds}s to {dir}",
+    "replay_stopped_title": "Instant Replay",
+    "replay_stopped_body": "Instant replay buffer stopped.",
+    "replay_saved_title": "Replay Saved",
+    "replay_missing": "No active replay buffer running.",
+    "picker_missing": "Neither Quickshell region selector nor slurp is available.",
+    "action_save": "Save",
+    "action_annotate": "Annotate",
+    "action_open": "Open",
+    "action_reveal": "Show in folder",
+    "action_delete": "Delete",
+    "action_open_editor": "Open in Editor",
+    "action_open_url": "Open URL",
+    "action_open_panel": "Open Panel"
+  },
+  "widget": {
+    "tooltip_title": "Screen Toolkit",
+    "tooltip_status": "Status",
+    "tooltip_mode": "Mode",
+    "tooltip_elapsed": "Elapsed",
+    "tooltip_history": "History items",
+    "tooltip_hint": "Left-click / Right-click panel • Middle-click area screenshot",
+    "status_idle": "Idle",
+    "status_picking": "Selecting area",
+    "status_busy": "Processing",
+    "status_pending": "Starting",
+    "status_recording": "Recording",
+    "status_replaying": "Replay active",
+    "recording_label": "REC {time}",
+    "replay_label": "RPL {time}"
+  },
+  "panel": {
+    "title": "Screen Toolkit",
+    "settings_tooltip": "Open Screen Toolkit settings",
+    "actions_heading": "Quick Actions",
+    "action_fullscreen": "Fullscreen",
+    "action_area": "Area",
+    "action_window": "Window",
+    "action_ocr": "OCR",
+    "action_qr": "QR Scan",
+    "action_rec_screen": "Rec Screen",
+    "action_rec_area": "Rec Area",
+    "action_replay": "Replay",
+    "status_recording": "Recording {mode}",
+    "status_replaying": "Replay Buffer ({mode})",
+    "status_starting": "Starting recorder...",
+    "stop_button": "Stop",
+    "save_replay_button": "Save Replay",
+    "mic_muted": "Mic Muted",
+    "mic_live": "Mic Live",
+    "history_heading": "Recent Activity",
+    "clear_history": "Clear",
+    "filter_all": "All",
+    "filter_screenshot": "Shot",
+    "filter_ocr": "OCR",
+    "filter_qr": "QR",
+    "filter_recording": "Video",
+    "empty_title": "No captures yet",
+    "empty_body": "Take a screenshot, extract text with OCR, scan a QR code, or start recording from above.",
+    "empty_filter_title": "No matching items",
+    "empty_filter_body": "Switch filter tabs or run an action above.",
+    "kind_screenshot": "Screenshot",
+    "kind_ocr": "OCR",
+    "kind_qr": "QR",
+    "kind_recording": "Recording",
+    "kind_replay": "Replay",
+    "unsaved_badge": "Clipboard",
+    "btn_copy": "Copy",
+    "btn_save": "Save",
+    "btn_annotate": "Annotate",
+    "btn_open": "Open",
+    "btn_folder": "Folder",
+    "btn_url": "Open URL",
+    "btn_editor": "Editor",
+    "btn_expand": "More",
+    "btn_collapse": "Less",
+    "btn_delete": "Delete",
+    "btn_remove": "Remove"
+  },
+  "pill": {
+    "rec": "REC {time}",
+    "replay": "RPL {time}",
+    "starting": "STARTING",
+    "move_tooltip": "Move overlay pill to another corner",
+    "mic_tooltip": "Toggle microphone mute",
+    "save_replay_tooltip": "Save replay buffer clip",
+    "stop_tooltip": "Stop recording"
+  },
+  "toast": {
+    "paused": "Paused",
+    "dismiss_tooltip": "Dismiss",
+    "image_tooltip": "Click to open screenshot"
+  }
+}

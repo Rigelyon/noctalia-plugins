@@ -1,0 +1,466 @@
+id = "rigelyon/screen-toolkit"
+name = "Screen Toolkit"
+version = "1.0.0"
+plugin_api = 56
+author = "rigelyon"
+license = "MIT"
+dependencies = [
+  "grim",
+  "wl-copy",
+  "gpu-screen-recorder",
+  "tesseract",
+  "zbarimg",
+  "magick",
+  "satty",
+  "quickshell",
+  "slurp",
+  "hyprctl",
+  "wpctl",
+]
+tags = ["bar", "panel", "service", "recording", "video", "utility", "productivity", "hyprland"]
+icon = "camera"
+description = "Unified screenshot, OCR, QR scanner, and GPU screen recorder with Quickshell region picker and native overlays."
+
+# ── Region Picker ─────────────────────────────────────────────────────────────
+
+[[setting]]
+key = "region_backend"
+type = "select"
+label_key = "settings.region_backend.label"
+description_key = "settings.region_backend.description"
+default = "quickshell"
+options = [
+  { value = "quickshell", label_key = "settings.region_backend.options.quickshell" },
+  { value = "slurp", label_key = "settings.region_backend.options.slurp" },
+]
+
+[[setting]]
+key = "quickshell_selector_path"
+type = "file"
+label_key = "settings.quickshell_selector_path.label"
+description_key = "settings.quickshell_selector_path.description"
+default = ""
+visible_when = { key = "region_backend", values = ["quickshell"] }
+advanced = true
+
+[[setting]]
+key = "screenshot_freeze"
+type = "bool"
+label_key = "settings.screenshot_freeze.label"
+description_key = "settings.screenshot_freeze.description"
+default = true
+
+# ── Screenshot ────────────────────────────────────────────────────────────────
+
+[[setting]]
+key = "screenshot_dir"
+type = "folder"
+label_key = "settings.screenshot_dir.label"
+description_key = "settings.screenshot_dir.description"
+default = "~/Pictures/Screenshots"
+
+[[setting]]
+key = "screenshot_filename_pattern"
+type = "string"
+label_key = "settings.screenshot_filename_pattern.label"
+description_key = "settings.screenshot_filename_pattern.description"
+default = "Screenshot_%Y-%m-%d_%H-%M-%S"
+advanced = true
+
+[[setting]]
+key = "screenshot_auto_save"
+type = "bool"
+label_key = "settings.screenshot_auto_save.label"
+description_key = "settings.screenshot_auto_save.description"
+default = true
+
+[[setting]]
+key = "screenshot_area_auto_save"
+type = "bool"
+label_key = "settings.screenshot_area_auto_save.label"
+description_key = "settings.screenshot_area_auto_save.description"
+default = false
+
+[[setting]]
+key = "screenshot_editor"
+type = "string"
+label_key = "settings.screenshot_editor.label"
+description_key = "settings.screenshot_editor.description"
+default = "satty"
+advanced = true
+
+# ── OCR Scan ──────────────────────────────────────────────────────────────────
+
+[[setting]]
+key = "ocr_languages"
+type = "string"
+label_key = "settings.ocr_languages.label"
+description_key = "settings.ocr_languages.description"
+default = "eng+ind"
+
+[[setting]]
+key = "ocr_preprocess"
+type = "bool"
+label_key = "settings.ocr_preprocess.label"
+description_key = "settings.ocr_preprocess.description"
+default = true
+advanced = true
+
+[[setting]]
+key = "ocr_auto_copy"
+type = "bool"
+label_key = "settings.ocr_auto_copy.label"
+description_key = "settings.ocr_auto_copy.description"
+default = true
+advanced = true
+
+[[setting]]
+key = "ocr_open_result"
+type = "select"
+label_key = "settings.ocr_open_result.label"
+description_key = "settings.ocr_open_result.description"
+default = "none"
+options = [
+  { value = "none", label_key = "settings.ocr_open_result.options.none" },
+  { value = "panel", label_key = "settings.ocr_open_result.options.panel" },
+  { value = "editor", label_key = "settings.ocr_open_result.options.editor" },
+]
+
+[[setting]]
+key = "ocr_editor_command"
+type = "string"
+label_key = "settings.ocr_editor_command.label"
+description_key = "settings.ocr_editor_command.description"
+default = "kitty -e micro"
+advanced = true
+
+# ── QR Scan ───────────────────────────────────────────────────────────────────
+
+[[setting]]
+key = "qr_auto_copy"
+type = "bool"
+label_key = "settings.qr_auto_copy.label"
+description_key = "settings.qr_auto_copy.description"
+default = true
+advanced = true
+
+[[setting]]
+key = "qr_open_url"
+type = "select"
+label_key = "settings.qr_open_url.label"
+description_key = "settings.qr_open_url.description"
+default = "notify"
+options = [
+  { value = "notify", label_key = "settings.qr_open_url.options.notify" },
+  { value = "auto", label_key = "settings.qr_open_url.options.auto" },
+  { value = "panel", label_key = "settings.qr_open_url.options.panel" },
+]
+
+# ── Screen Recording ──────────────────────────────────────────────────────────
+
+[[setting]]
+key = "record_dir"
+type = "folder"
+label_key = "settings.record_dir.label"
+description_key = "settings.record_dir.description"
+default = "~/Videos/Recordings"
+
+[[setting]]
+key = "record_filename_pattern"
+type = "string"
+label_key = "settings.record_filename_pattern.label"
+description_key = "settings.record_filename_pattern.description"
+default = "Recording_%Y-%m-%d_%H-%M-%S"
+advanced = true
+
+[[setting]]
+key = "record_fps"
+type = "int"
+label_key = "settings.record_fps.label"
+description_key = "settings.record_fps.description"
+default = 60
+min = 1
+max = 240
+step = 1
+
+[[setting]]
+key = "record_video_codec"
+type = "select"
+label_key = "settings.record_video_codec.label"
+description_key = "settings.record_video_codec.description"
+default = "auto"
+options = [
+  { value = "auto", label_key = "settings.record_video_codec.options.auto" },
+  { value = "h264", label_key = "settings.record_video_codec.options.h264" },
+  { value = "hevc", label_key = "settings.record_video_codec.options.hevc" },
+  { value = "av1", label_key = "settings.record_video_codec.options.av1" },
+  { value = "vp8", label_key = "settings.record_video_codec.options.vp8" },
+  { value = "vp9", label_key = "settings.record_video_codec.options.vp9" },
+]
+
+[[setting]]
+key = "record_quality"
+type = "select"
+label_key = "settings.record_quality.label"
+description_key = "settings.record_quality.description"
+default = "very_high"
+options = [
+  { value = "medium", label_key = "settings.record_quality.options.medium" },
+  { value = "high", label_key = "settings.record_quality.options.high" },
+  { value = "very_high", label_key = "settings.record_quality.options.very_high" },
+  { value = "ultra", label_key = "settings.record_quality.options.ultra" },
+]
+
+[[setting]]
+key = "record_container"
+type = "select"
+label_key = "settings.record_container.label"
+description_key = "settings.record_container.description"
+default = "mp4"
+advanced = true
+options = [
+  { value = "mp4", label_key = "settings.record_container.options.mp4" },
+  { value = "mkv", label_key = "settings.record_container.options.mkv" },
+]
+
+[[setting]]
+key = "record_audio_source"
+type = "select"
+label_key = "settings.record_audio_source.label"
+description_key = "settings.record_audio_source.description"
+default = "both"
+options = [
+  { value = "both", label_key = "settings.record_audio_source.options.both" },
+  { value = "default_output", label_key = "settings.record_audio_source.options.default_output" },
+  { value = "default_input", label_key = "settings.record_audio_source.options.default_input" },
+  { value = "none", label_key = "settings.record_audio_source.options.none" },
+]
+
+[[setting]]
+key = "record_audio_codec"
+type = "select"
+label_key = "settings.record_audio_codec.label"
+description_key = "settings.record_audio_codec.description"
+default = "aac"
+options = [
+  { value = "aac", label_key = "settings.record_audio_codec.options.aac" },
+  { value = "opus", label_key = "settings.record_audio_codec.options.opus" },
+  { value = "flac", label_key = "settings.record_audio_codec.options.flac" },
+]
+visible_when = { key = "record_audio_source", values = ["both", "default_output", "default_input"] }
+
+[[setting]]
+key = "record_mute_mic_on_start"
+type = "bool"
+label_key = "settings.record_mute_mic_on_start.label"
+description_key = "settings.record_mute_mic_on_start.description"
+default = true
+visible_when = { key = "record_audio_source", values = ["both", "default_input"] }
+
+[[setting]]
+key = "record_show_cursor"
+type = "bool"
+label_key = "settings.record_show_cursor.label"
+description_key = "settings.record_show_cursor.description"
+default = true
+advanced = true
+
+[[setting]]
+key = "record_copy_to_clipboard"
+type = "bool"
+label_key = "settings.record_copy_to_clipboard.label"
+description_key = "settings.record_copy_to_clipboard.description"
+default = true
+advanced = true
+
+[[setting]]
+key = "record_replay_duration"
+type = "int"
+label_key = "settings.record_replay_duration.label"
+description_key = "settings.record_replay_duration.description"
+default = 60
+min = 5
+max = 3600
+step = 5
+advanced = true
+
+[[setting]]
+key = "record_overlay_enabled"
+type = "bool"
+label_key = "settings.record_overlay_enabled.label"
+description_key = "settings.record_overlay_enabled.description"
+default = true
+
+[[setting]]
+key = "record_pill_position"
+type = "select"
+label_key = "settings.record_pill_position.label"
+description_key = "settings.record_pill_position.description"
+default = "bottom_right"
+options = [
+  { value = "bottom_right", label_key = "settings.record_pill_position.options.bottom_right" },
+  { value = "bottom_left", label_key = "settings.record_pill_position.options.bottom_left" },
+  { value = "top_right", label_key = "settings.record_pill_position.options.top_right" },
+  { value = "top_center", label_key = "settings.record_pill_position.options.top_center" },
+]
+visible_when = { key = "record_overlay_enabled", values = ["true"] }
+
+# ── UI & History ──────────────────────────────────────────────────────────────
+
+[[setting]]
+key = "hide_widget_when_idle"
+type = "bool"
+label_key = "settings.hide_widget_when_idle.label"
+description_key = "settings.hide_widget_when_idle.description"
+default = false
+
+[[setting]]
+key = "toast_style"
+type = "select"
+label_key = "settings.toast_style.label"
+description_key = "settings.toast_style.description"
+default = "custom"
+options = [
+  { value = "custom", label_key = "settings.toast_style.options.custom" },
+  { value = "system", label_key = "settings.toast_style.options.system" },
+  { value = "both", label_key = "settings.toast_style.options.both" },
+]
+
+[[setting]]
+key = "toast_position"
+type = "select"
+label_key = "settings.toast_position.label"
+description_key = "settings.toast_position.description"
+default = "auto"
+visible_when = { key = "toast_style", values = ["custom", "both"] }
+options = [
+  { value = "auto", label_key = "settings.toast_position.options.auto" },
+  { value = "top_right", label_key = "settings.toast_position.options.top_right" },
+  { value = "top_center", label_key = "settings.toast_position.options.top_center" },
+  { value = "bottom_right", label_key = "settings.toast_position.options.bottom_right" },
+  { value = "bottom_left", label_key = "settings.toast_position.options.bottom_left" },
+]
+
+[[setting]]
+key = "toast_duration_seconds"
+type = "int"
+label_key = "settings.toast_duration_seconds.label"
+description_key = "settings.toast_duration_seconds.description"
+default = 3
+min = 0
+max = 30
+step = 1
+visible_when = { key = "toast_style", values = ["custom", "both"] }
+
+[[setting]]
+key = "toast_enable_screenshot"
+type = "bool"
+label_key = "settings.toast_enable_screenshot.label"
+description_key = "settings.toast_enable_screenshot.description"
+default = true
+
+[[setting]]
+key = "toast_enable_ocr"
+type = "bool"
+label_key = "settings.toast_enable_ocr.label"
+description_key = "settings.toast_enable_ocr.description"
+default = true
+
+[[setting]]
+key = "toast_enable_qr"
+type = "bool"
+label_key = "settings.toast_enable_qr.label"
+description_key = "settings.toast_enable_qr.description"
+default = true
+
+[[setting]]
+key = "toast_enable_recording"
+type = "bool"
+label_key = "settings.toast_enable_recording.label"
+description_key = "settings.toast_enable_recording.description"
+default = true
+
+[[setting]]
+key = "toast_enable_replay"
+type = "bool"
+label_key = "settings.toast_enable_replay.label"
+description_key = "settings.toast_enable_replay.description"
+default = true
+
+[[setting]]
+key = "history_limit"
+type = "int"
+label_key = "settings.history_limit.label"
+description_key = "settings.history_limit.description"
+default = 20
+min = 5
+max = 100
+step = 5
+advanced = true
+
+# ── Entries ───────────────────────────────────────────────────────────────────
+
+[[service]]
+id = "service"
+entry = "service.luau"
+
+[[widget]]
+id = "widget"
+entry = "widget.luau"
+
+[widget.actions]
+middle = "none"
+
+[[widget]]
+id = "record_controls"
+entry = "recording_widget.luau"
+
+[widget.actions]
+middle = "none"
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+placement = "attached"
+position = "auto"
+open_near_click = true
+width = 460
+height = 600
+dismiss_on_outside_click = true
+
+[[layer]]
+id = "recording_region"
+entry = "recording_region.luau"
+layer = "overlay"
+anchors = ["top", "bottom", "left", "right"]
+width = 0
+height = 0
+exclusive_zone = -1
+click_through = true
+keyboard = "none"
+output = "all"
+
+[[layer]]
+id = "recording_pill"
+entry = "recording_pill.luau"
+layer = "overlay"
+anchors = ["bottom", "right"]
+width = 0
+height = 0
+margins = { bottom = 14, right = 14 }
+exclusive_zone = -1
+click_through = false
+keyboard = "none"
+output = "focused"
+
+[[layer]]
+id = "toast_overlay"
+entry = "toast_overlay.luau"
+layer = "overlay"
+anchors = ["top", "right"]
+width = 360
+height = 0
+margins = { top = 14, right = 14 }
+exclusive_zone = 0
+keyboard = "none"
+output = "focused"
